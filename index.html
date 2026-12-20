@@ -335,12 +335,16 @@
                 <span style="font-size: 1.2rem;">🧑‍💻</span>
                 <div>
                     <div style="font-weight: 800; color: var(--text-main);">manu-rl013</div>
-                    <div id="profileSinceText" style="font-size: 0.72rem; color: var(--text-muted);">Su StudyAI da oggi</div>
+<div onclick="showProfile()" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">🧑‍💻</span>
+                    <div>
+                        <div style="font-weight: 800; color: var(--text-main);">manu-rl013</div>
+                        <div id="profileSinceText" style="font-size: 0.72rem; color: var(--text-muted);">Dal 20 dic</div>
+                    </div>
                 </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
-                <span style="color: var(--text-muted);">Ultimo studio:</span>
-                <span id="profileLastSubj" style="color: var(--accent);">Nessuno</span>
+                <span style="font-size: 0.75rem; color: var(--accent); font-weight: 800;">Apri ➔</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
                 <span style="color: var(--text-muted);">Voto Percorso:</span>
@@ -348,12 +352,6 @@
             </div>
             <div style="width: 100%; height: 6px; background: var(--bg-dark); border-radius: 6px; overflow: hidden;">
                 <div id="profileScoreBar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
-            </div>
-            <div style="border-top: 1px solid var(--border); padding-top: 6px; margin-top: 2px;">
-                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px;">🕒 QUIZ & ATTIVITÀ RECENTI:</div>
-                <div id="recentActivityList" style="display: flex; flex-direction: column; gap: 4px; max-height: 75px; overflow-y: auto; font-size: 0.72rem; color: var(--text-main);">
-                    <span style="color: var(--text-muted);">Nessuna attività ancora</span>
-                </div>
             </div>
         </div>
         <button class="nav-home-btn active" id="btnHome" onclick="showHome()">🏠 Home & Tutorial</button>
@@ -438,6 +436,7 @@
         </div>
 
         <div class="workspace" id="studyView">
+            
             <div class="panel">
                 <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
                 <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
