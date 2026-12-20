@@ -3,24 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyAI - by manu-dev01</title>
+    <title>StudyAI v0.3 - by manu-rl013</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0f1117;
-            --bg-card: #181b24;
-            --bg-input: #222634;
+            --bg-dark: #0d0f14;
+            --bg-card: #161922;
+            --bg-input: #1f2330;
             --accent: #6366f1;
-            --accent-hover: #4f46e5;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --border: #2e3344;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #2a2f3f;
+        }
+
+        body.light-theme {
+            --bg-dark: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #e2e8f0;
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.25);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-weight: 700;
         }
 
         body {
@@ -29,243 +44,640 @@
             display: flex;
             height: 100vh;
             overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
         }
+
+        @keyframes slideUpFluid {
+            0% { opacity: 0; transform: translateY(28px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-up {
+            opacity: 0;
+            animation: slideUpFluid 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.06s; }
+        .delay-2 { animation-delay: 0.12s; }
+        .delay-3 { animation-delay: 0.18s; }
+        .delay-4 { animation-delay: 0.24s; }
+        .delay-5 { animation-delay: 0.30s; }
+        .delay-6 { animation-delay: 0.36s; }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 11, 16, 0.88);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 28px;
+            max-width: 620px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+        }
+
+        .modal-box h2 { font-size: 1.55rem; font-weight: 800; color: var(--accent); }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 0.88rem; color: var(--text-muted); font-weight: 800; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .pill-btn {
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            color: var(--text-main);
+            padding: 9px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .pill-btn:hover { border-color: var(--accent); }
+        .pill-btn.selected {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+
+        select, .search-input {
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            color: var(--text-main);
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            outline: none;
+            width: 100%;
+        }
+        select:focus, .search-input:focus { border-color: var(--accent); }
+
+        .subject-picker-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .popular-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .search-results { display: flex; flex-wrap: wrap; gap: 7px; max-height: 120px; overflow-y: auto; padding-top: 4px; }
 
         .sidebar {
-            width: 260px;
+            width: 265px;
             background-color: var(--bg-card);
             border-right: 1px solid var(--border);
-            padding: 20px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 14px;
         }
+        .logo { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
+        .dev-tag { font-size: 0.78rem; color: var(--text-muted); margin-top: -10px; }
 
-        .logo {
-            font-size: 1.4rem;
+        .nav-home-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 11px 14px;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
             font-weight: 800;
-            color: var(--accent);
+            transition: 0.2s;
         }
+        .nav-home-btn.active, .nav-home-btn:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
-        .dev-tag {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: -10px;
-        }
-
-        .subject-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
+        .subject-list { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; flex: 1; }
         .subject-btn {
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-muted);
             padding: 10px 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             text-align: left;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+            font-weight: 700;
             transition: 0.2s;
         }
+        .subject-btn:hover, .subject-btn.active { background-color: var(--bg-input); color: var(--text-main); border-color: var(--border); }
 
-        .subject-btn:hover, .subject-btn.active {
-            background-color: var(--bg-input);
-            color: var(--text-main);
-            border-color: var(--border);
-        }
-
-        .main {
-            flex: 1;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .badge {
-            background: rgba(99, 102, 241, 0.15);
-            color: #818cf8;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        .workspace {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            flex: 1;
-        }
-
-        .panel {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .panel h3 {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        textarea {
-            flex: 1;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 15px;
-            color: var(--text-main);
-            font-size: 1rem;
-            resize: none;
-            outline: none;
-            line-height: 1.5;
-        }
-
-        textarea:focus {
-            border-color: var(--accent);
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+        .main { flex: 1; padding: 26px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .header h1 { font-weight: 800; font-size: 1.55rem; }
+        .top-controls { display: flex; gap: 8px; align-items: center; }
 
         .btn {
             background-color: var(--accent);
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-weight: 600;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 800;
             cursor: pointer;
             transition: 0.2s;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
         }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--accent-glow); }
+        .btn-secondary { background-color: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
 
-        .btn:hover {
-            background-color: var(--accent-hover);
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 20px; }
+        .feature-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            cursor: pointer;
+            transition: 0.25s;
         }
+        .feature-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .feature-card h3 { font-size: 1.12rem; font-weight: 800; }
 
-        .btn-secondary {
-            background-color: var(--bg-input);
+        .video-preview {
+            background: #090b10;
             border: 1px solid var(--border);
+            border-radius: 12px;
+            height: 145px;
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            color: #f8fafc;
         }
+        .video-tag { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.1); font-size: 0.65rem; padding: 3px 8px; border-radius: 6px; color: #94a3b8; }
 
-        .btn-secondary:hover {
-            background-color: #2c3142;
-        }
+        .anim-step { height: 13px; border-radius: 6px; background: #1f2330; width: 80%; animation: pulseBar 2.4s infinite; }
+        .anim-step:nth-child(2) { width: 60%; animation-delay: 0.4s; background: #6366f1; }
+        .anim-step:nth-child(3) { width: 90%; animation-delay: 0.8s; }
 
-        .output-box {
-            flex: 1;
-            background-color: var(--bg-input);
-            border-radius: 8px;
-            padding: 15px;
-            overflow-y: auto;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            color: #e5e7eb;
-        }
+        .anim-schema-box { display: flex; gap: 10px; align-items: center; }
+        .anim-doc { flex: 1; height: 72px; background: #1f2330; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+        .anim-line { height: 8px; background: #475569; border-radius: 4px; animation: shrinkLine 2.8s infinite alternate; }
+        .anim-arrow { color: #6366f1; font-weight: 800; animation: bounceArrow 1.4s infinite; }
+
+        .anim-quiz-opt { padding: 6px 10px; border-radius: 8px; background: #1f2330; font-size: 0.75rem; border: 1px solid #2a2f3f; }
+        .anim-quiz-opt.correct { animation: highlightWin 2.4s infinite; }
+
+        @keyframes pulseBar { 0%, 100% { opacity: 0.4; transform: scaleX(0.95); } 50% { opacity: 1; transform: scaleX(1); } }
+        @keyframes shrinkLine { 0% { width: 100%; background: #475569; } 100% { width: 55%; background: #818cf8; } }
+        @keyframes bounceArrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+        @keyframes highlightWin { 0%, 40% { background: #1f2330; border-color: #2a2f3f; } 60%, 90% { background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #34d399; } 100% { background: #1f2330; } }
+
+        .workspace { display: none; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+        .workspace.active { display: grid; }
+        .panel { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+        textarea { flex: 1; background-color: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 15px; color: var(--text-main); font-size: 0.95rem; resize: none; outline: none; }
+        .output-box { flex: 1; background-color: var(--bg-input); border-radius: 12px; padding: 15px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
+
+        body.mobile-mode { flex-direction: column; }
+        body.mobile-mode .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 14px; }
+        body.mobile-mode .subject-list { flex-direction: row; overflow-x: auto; }
+        body.mobile-mode .workspace.active { grid-template-columns: 1fr; }
     </style>
 </head>
 <body>
 
-    <div class="sidebar">
-        <div class="logo">⚡ StudyAI v0.1</div>
-        <div class="dev-tag">by manu-dev01</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">Seleziona materia:</p>
-        <div class="subject-list" id="subjectList">
-            <button class="subject-btn active" onclick="selectSubject(this, 'Storia')">📚 Storia</button>
-            <button class="subject-btn" onclick="selectSubject(this, 'Scienze')">🧬 Scienze</button>
-            <button class="subject-btn" onclick="selectSubject(this, 'Inglese')">🇬🇧 Inglese</button>
-            <button class="subject-btn" onclick="selectSubject(this, 'Informatica')">💻 Informatica</button>
-            <button class="subject-btn" onclick="selectSubject(this, 'Matematica')">📐 Matematica</button>
+    <div class="modal-overlay" id="onboardingModal">
+        <div class="modal-box">
+            <h2 class="animate-up delay-1" id="obTitle">⚡ Configura la tua StudyAI</h2>
+
+            <div class="form-group animate-up delay-2">
+                <label id="lblLang">1. Lingua / Language:</label>
+                <div class="pill-grid" id="langPills">
+                    <button class="pill-btn selected" onclick="setLang('it', this)">🇮🇹 Italiano</button>
+                    <button class="pill-btn" onclick="setLang('en', this)">🇬🇧 English</button>
+                    <button class="pill-btn" onclick="setLang('fr', this)">🇫🇷 Français</button>
+                    <button class="pill-btn" onclick="setLang('es', this)">🇪🇸 Español</button>
+                </div>
+            </div>
+
+            <div class="row-2 animate-up delay-3">
+                <div class="form-group">
+                    <label id="lblDevice">2. Dispositivo:</label>
+                    <div class="pill-grid" id="devicePills">
+                        <button class="pill-btn selected" onclick="selectDevice('pc', this)">💻 PC</button>
+                        <button class="pill-btn" onclick="selectDevice('mobile', this)">📱 Telefono</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="lblTheme">3. Tema App:</label>
+                    <div class="pill-grid" id="themePills">
+                        <button class="pill-btn selected" onclick="setTheme('dark', this)">🌑 Nero</button>
+                        <button class="pill-btn" onclick="setTheme('light', this)">☀️ Bianco</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group animate-up delay-4">
+                <label id="lblYear">4. Che anno fai a scuola?</label>
+                <select id="schoolYear" onchange="handleYearChange()">
+                    <option value="m1">1ª Media</option>
+                    <option value="m2">2ª Media</option>
+                    <option value="m3" selected>3ª Media</option>
+                    <option value="s1">1ª Superiore</option>
+                    <option value="s2">2ª Superiore</option>
+                    <option value="s3">3ª Superiore</option>
+                    <option value="s4">4ª Superiore</option>
+                    <option value="s5">5ª Superiore</option>
+                </select>
+            </div>
+
+            <div class="form-group animate-up delay-4" id="highSchoolTrackGroup" style="display: none;">
+                <label id="lblTrack">5. Che indirizzo delle superiori fai?</label>
+                <select id="schoolTrack" onchange="suggestTrackSubjects()">
+                    <option value="itis">💻 ITIS / Istituto Tecnico (Informatica, Elettronica...)</option>
+                    <option value="scientifico">🔬 Liceo Scientifico</option>
+                    <option value="classico">🏛️ Liceo Classico / Linguistico / Scienze Umane</option>
+                    <option value="professionale">🛠️ Istituto Professionale</option>
+                    <option value="altro">🌍 Altro / Non in Italia</option>
+                </select>
+            </div>
+
+            <div class="form-group animate-up delay-5">
+                <label id="lblSubjects">6. Scegli le tue materie (appariranno a sinistra):</label>
+                <div class="subject-picker-box">
+                    <input type="text" class="search-input" id="subjectSearch" placeholder="🔍 Cerca una materia (es. Informatica, Storia, Sistemi...)" oninput="filterSubjects()">
+                    <span class="popular-label" id="lblPopular">🔥 Più ricercate (clicca per aggiungere/togliere):</span>
+                    <div class="search-results" id="subjectChipsContainer"></div>
+                </div>
+            </div>
+
+            <button class="btn animate-up delay-6" style="width: 100%; font-size: 1rem; padding: 14px;" onclick="finishOnboarding()" id="btnStartApp">🚀 Avvia StudyAI</button>
         </div>
     </div>
 
+    <div class="sidebar">
+        <div class="logo">⚡ StudyAI v0.3</div>
+        <div class="dev-tag">by manu-rl013</div>
+        <button class="nav-home-btn active" id="btnHome" onclick="showHome()">🏠 Home & Tutorial</button>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;" id="lblSidebarSubj">LE TUE MATERIE:</p>
+        <div class="subject-list" id="sidebarSubjects"></div>
+        <button class="btn btn-secondary" style="font-size: 0.82rem;" onclick="openOnboarding()" id="btnReconfig">⚙️ Anno / Materie / Tema</button>
+    </div>
+
     <div class="main">
-        <div class="header">
-            <h1 id="currentSubjectTitle">📚 Storia</h1>
-            <span class="badge">Day 1 • Online</span>
+        <div class="header animate-up delay-1">
+            <h1 id="pageTitle">🏠 Benvenuto su StudyAI</h1>
+            <div class="top-controls">
+                <span id="userBadge" style="font-size: 0.82rem; color: var(--accent); background: var(--bg-card); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);">manu-rl013</span>
+                <button class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.85rem;" onclick="toggleThemeQuick()" id="quickThemeBtn">☀️/🌑</button>
+                <select id="quickLang" onchange="changeLangFromTop(this.value)" style="width: auto; padding: 7px 10px; font-size: 0.85rem;">
+                    <option value="it">🇮🇹 ITA</option>
+                    <option value="en">🇬🇧 ENG</option>
+                    <option value="fr">🇫🇷 FRA</option>
+                    <option value="es">🇪🇸 ESP</option>
+                </select>
+            </div>
         </div>
 
-        <div class="workspace">
+        <div id="homeView">
+            <div class="cards-grid">
+                <div class="feature-card animate-up delay-2" onclick="openTutorialAlert()">
+                    <h3 id="card1Title">1. 🎓 Tutorial</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card1Desc">Guarda come funziona l'app in 3 semplici passaggi.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-step"></div>
+                        <div class="anim-step"></div>
+                        <div class="anim-step"></div>
+                    </div>
+                </div>
+
+                <div class="feature-card animate-up delay-3" onclick="goToFirstSubject()">
+                    <h3 id="card2Title">2. 📌 Spiegazione + Schema</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card2Desc">Trasforma testi lunghi in schemi e riassunti pronti.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-schema-box">
+                            <div class="anim-doc">
+                                <div class="anim-line"></div>
+                                <div class="anim-line"></div>
+                                <div class="anim-line"></div>
+                            </div>
+                            <div class="anim-arrow">➔</div>
+                            <div class="anim-doc" style="border: 1px solid #6366f1;">
+                                <div class="anim-line" style="background: #818cf8; width: 70%;"></div>
+                                <div class="anim-line" style="background: #34d399; width: 85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card animate-up delay-4" onclick="goToFirstSubject()">
+                    <h3 id="card3Title">3. 🎯 Simulazione Verifica</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card3Desc">Mettiti alla prova con domande prima dell'interrogazione.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-quiz-opt">A) Risposta 1</div>
+                        <div class="anim-quiz-opt correct">B) Risposta Corretta ✓</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace" id="studyView">
             <div class="panel">
-                <h3>1. Incolla appunti o argomento</h3>
-                <textarea id="notesInput" placeholder="Scrivi o incolla qui il testo da studiare..."></textarea>
-                <div class="actions">
-                    <button class="btn" onclick="generateAction('schema')">📌 Crea Schema</button>
-                    <button class="btn" onclick="generateAction('riassunto')">📝 Riassumi</button>
-                    <button class="btn btn-secondary" onclick="generateAction('quiz')">❓ 3 Domande</button>
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
+                <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn" id="btnDoSchema" onclick="runAction('schema')">📌 Spiegazione + Schema</button>
+                    <button class="btn" id="btnDoSummary" onclick="runAction('riassunto')">📝 Riassunto</button>
+                    <button class="btn btn-secondary" id="btnDoQuiz" onclick="runAction('quiz')">🎯 Quiz Verifica</button>
                 </div>
             </div>
 
             <div class="panel">
-                <h3>2. Risposta del Tutor IA</h3>
-                <div class="output-box" id="aiOutput">Bella manu-dev01! 🚀
-Questa è la prima schermata della tua app. Scrivi qualcosa a sinistra e clicca i pulsanti per provarla!</div>
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">2. RISPOSTA DEL TUTOR IA</h3>
+                <div class="output-box" id="aiOutput">Seleziona un pulsante a sinistra per iniziare!</div>
             </div>
         </div>
     </div>
+    <body>
 
-    <script>
-        let currentSubject = 'Storia';
+    <div class="modal-overlay" id="onboardingModal">
+        <div class="modal-box">
+            <h2 class="animate-up delay-1" id="obTitle">⚡ Configura la tua StudyAI</h2>
 
-        window.onload = () => loadNotes();
+            <div class="form-group animate-up delay-2">
+                <label id="lblLang">1. Lingua / Language:</label>
+                <div class="pill-grid" id="langPills">
+                    <button class="pill-btn selected" onclick="setLang('it', this)">🇮🇹 Italiano</button>
+                    <button class="pill-btn" onclick="setLang('en', this)">🇬🇧 English</button>
+                    <button class="pill-btn" onclick="setLang('fr', this)">🇫🇷 Français</button>
+                    <button class="pill-btn" onclick="setLang('es', this)">🇪🇸 Español</button>
+                </div>
+            </div>
 
-        function selectSubject(btn, subject) {
-            saveNotes();
-            document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentSubject = subject;
-            document.getElementById('currentSubjectTitle').innerText = btn.innerText;
-            loadNotes();
+            <div class="row-2 animate-up delay-3">
+                <div class="form-group">
+                    <label id="lblDevice">2. Dispositivo:</label>
+                    <div class="pill-grid" id="devicePills">
+                        <button class="pill-btn selected" onclick="selectDevice('pc', this)">💻 PC</button>
+                        <button class="pill-btn" onclick="selectDevice('mobile', this)">📱 Telefono</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="lblTheme">3. Tema App:</label>
+                    <div class="pill-grid" id="themePills">
+                        <button class="pill-btn selected" onclick="setTheme('dark', this)">🌑 Nero</button>
+                        <button class="pill-btn" onclick="setTheme('light', this)">☀️ Bianco</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group animate-up delay-4">
+                <label id="lblYear">4. Che anno fai a scuola?</label>
+                <select id="schoolYear" onchange="handleYearChange()">
+                    <option value="m1">1ª Media</option>
+                    <option value="m2">2ª Media</option>
+                    <option value="m3" selected>3ª Media</option>
+                    <option value="s1">1ª Superiore</option>
+                    <option value="s2">2ª Superiore</option>
+                    <option value="s3">3ª Superiore</option>
+                    <option value="s4">4ª Superiore</option>
+                    <option value="s5">5ª Superiore</option>
+                </select>
+            </div>
+
+            <div class="form-group animate-up delay-4" id="highSchoolTrackGroup" style="display: none;">
+                <label id="lblTrack">5. Che indirizzo delle superiori fai?</label>
+                <select id="schoolTrack" onchange="suggestTrackSubjects()">
+                    <option value="itis">💻 ITIS / Istituto Tecnico (Informatica, Elettronica...)</option>
+                    <option value="scientifico">🔬 Liceo Scientifico</option>
+                    <option value="classico">🏛️ Liceo Classico / Linguistico / Scienze Umane</option>
+                    <option value="professionale">🛠️ Istituto Professionale</option>
+                    <option value="altro">🌍 Altro / Non in Italia</option>
+                </select>
+            </div>
+
+            <div class="form-group animate-up delay-5">
+                <label id="lblSubjects">6. Scegli le tue materie (appariranno a sinistra):</label>
+                <div class="subject-picker-box">
+                    <input type="text" class="search-input" id="subjectSearch" placeholder="🔍 Cerca una materia (es. Informatica, Storia, Sistemi...)" oninput="filterSubjects()">
+                    <span class="popular-label" id="lblPopular">🔥 Più ricercate (clicca per aggiungere/togliere):</span>
+                    <div class="search-results" id="subjectChipsContainer"></div>
+                </div>
+            </div>
+
+            <button class="btn animate-up delay-6" style="width: 100%; font-size: 1rem; padding: 14px;" onclick="finishOnboarding()" id="btnStartApp">🚀 Avvia StudyAI</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo">⚡ StudyAI v0.3</div>
+        <div class="dev-tag">by manu-rl013</div>
+        <button class="nav-home-btn active" id="btnHome" onclick="showHome()">🏠 Home & Tutorial</button>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;" id="lblSidebarSubj">LE TUE MATERIE:</p>
+        <div class="subject-list" id="sidebarSubjects"></div>
+        <button class="btn btn-secondary" style="font-size: 0.82rem;" onclick="openOnboarding()" id="btnReconfig">⚙️ Anno / Materie / Tema</button>
+    </div>
+
+    <div class="main">
+        <div class="header animate-up delay-1">
+            <h1 id="pageTitle">🏠 Benvenuto su StudyAI</h1>
+            <div class="top-controls">
+                <span id="userBadge" style="font-size: 0.82rem; color: var(--accent); background: var(--bg-card); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);">manu-rl013</span>
+                <button class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.85rem;" onclick="toggleThemeQuick()" id="quickThemeBtn">☀️/🌑</button>
+                <select id="quickLang" onchange="changeLangFromTop(this.value)" style="width: auto; padding: 7px 10px; font-size: 0.85rem;">
+                    <option value="it">🇮🇹 ITA</option>
+                    <option value="en">🇬🇧 ENG</option>
+                    <option value="fr">🇫🇷 FRA</option>
+                    <option value="es">🇪🇸 ESP</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="homeView">
+            <div class="cards-grid">
+                <div class="feature-card animate-up delay-2" onclick="openTutorialAlert()">
+                    <h3 id="card1Title">1. 🎓 Tutorial</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card1Desc">Guarda come funziona l'app in 3 semplici passaggi.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-step"></div>
+                        <div class="anim-step"></div>
+                        <div class="anim-step"></div>
+                    </div>
+                </div>
+
+                <div class="feature-card animate-up delay-3" onclick="goToFirstSubject()">
+                    <h3 id="card2Title">2. 📌 Spiegazione + Schema</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card2Desc">Trasforma testi lunghi in schemi e riassunti pronti.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-schema-box">
+                            <div class="anim-doc">
+                                <div class="anim-line"></div>
+                                <div class="anim-line"></div>
+                                <div class="anim-line"></div>
+                            </div>
+                            <div class="anim-arrow">➔</div>
+                            <div class="anim-doc" style="border: 1px solid #6366f1;">
+                                <div class="anim-line" style="background: #818cf8; width: 70%;"></div>
+                                <div class="anim-line" style="background: #34d399; width: 85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card animate-up delay-4" onclick="goToFirstSubject()">
+                    <h3 id="card3Title">3. 🎯 Simulazione Verifica</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card3Desc">Mettiti alla prova con domande prima dell'interrogazione.</p>
+                    <div class="video-preview">
+                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
+                        <div class="anim-quiz-opt">A) Risposta 1</div>
+                        <div class="anim-quiz-opt correct">B) Risposta Corretta ✓</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace" id="studyView">
+            <div class="panel">
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
+                <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn" id="btnDoSchema" onclick="runAction('schema')">📌 Spiegazione + Schema</button>
+                    <button class="btn" id="btnDoSummary" onclick="runAction('riassunto')">📝 Riassunto</button>
+                    <button class="btn btn-secondary" id="btnDoQuiz" onclick="runAction('quiz')">🎯 Quiz Verifica</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">2. RISPOSTA DEL TUTOR IA</h3>
+                <div class="output-box" id="aiOutput">Seleziona un pulsante a sinistra per iniziare!</div>
+            </div>
+        </div>
+    </div>
+    document.getElementById('lblLang').innerText = t.lblLang;
+            document.getElementById('lblDevice').innerText = t.lblDevice;
+            document.getElementById('lblTheme').innerText = t.lblTheme;
+            document.getElementById('lblYear').innerText = t.lblYear;
+            document.getElementById('lblTrack').innerText = t.lblTrack;
+            document.getElementById('lblSubjects').innerText = t.lblSubjects;
+            document.getElementById('lblPopular').innerText = t.lblPopular;
+            document.getElementById('btnStartApp').innerText = t.btnStart;
+            document.getElementById('btnHome').innerText = t.homeBtn;
+            document.getElementById('lblSidebarSubj').innerText = t.sidebarSubj;
+            if (document.getElementById('homeView').style.display !== 'none') {
+                document.getElementById('pageTitle').innerText = t.welcome;
+            }
+            document.getElementById('card1Title').innerText = t.c1Title;
+            document.getElementById('card1Desc').innerText = t.c1Desc;
+            document.getElementById('card2Title').innerText = t.c2Title;
+            document.getElementById('card2Desc').innerText = t.c2Desc;
+            document.getElementById('card3Title').innerText = t.c3Title;
+            document.getElementById('card3Desc').innerText = t.c3Desc;
+            document.getElementById('btnDoSchema').innerText = t.btnSchema;
+            document.getElementById('btnDoSummary').innerText = t.btnSum;
+            document.getElementById('btnDoQuiz').innerText = t.btnQuiz;
         }
 
-        function saveNotes() {
-            localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
-        }
-
-        function loadNotes() {
-            document.getElementById('notesInput').value = localStorage.getItem('studyai_' + currentSubject) || '';
-        }
-
-        document.getElementById('notesInput').addEventListener('input', saveNotes);
-
-        function generateAction(type) {
-            const text = document.getElementById('notesInput').value.trim();
-            const output = document.getElementById('aiOutput');
-
-            if (!text) {
-                output.innerText = "⚠️ Scrivi prima qualcosa nella casella a sinistra!";
+        function finishOnboarding() {
+            if (selectedSubjects.size === 0) {
+                alert("Seleziona almeno una materia!");
                 return;
             }
 
-            if (type === 'schema') {
-                output.innerText = `📌 SCHEMA PRONTO (${currentSubject})\n\nHai inserito ${text.length} caratteri. Al Day 2 qui comparirà lo schema generato dall'IA vera!`;
-            } else if (type === 'riassunto') {
-                output.innerText = `📝 RIASSUNTO PRONTO (${currentSubject})\n\nPronto a sintetizzare i tuoi appunti!`;
-            } else if (type === 'quiz') {
-                output.innerText = `❓ QUIZ PRONTO (${currentSubject})\n\nPronto a interrogarti su ${currentSubject}!`;
+            if (selectedDevice === 'mobile') {
+                document.body.classList.add('mobile-mode');
+            } else {
+                document.body.classList.remove('mobile-mode');
             }
+
+            const yearSelect = document.getElementById('schoolYear');
+            const yearText = yearSelect.options[yearSelect.selectedIndex].text;
+            document.getElementById('userBadge').innerText = `manu-rl013 • ${yearText}`;
+
+            const sidebar = document.getElementById('sidebarSubjects');
+            sidebar.innerHTML = '';
+
+            selectedSubjects.forEach((subj, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'subject-btn animate-up';
+                btn.style.animationDelay = `${index * 0.05}s`;
+                btn.innerText = subj;
+                btn.onclick = () => openSubject(btn, subj);
+                sidebar.appendChild(btn);
+            });
+
+            document.getElementById('onboardingModal').style.display = 'none';
+            applyTranslations();
+            showHome();
+        }
+
+        function openOnboarding() {
+            document.getElementById('onboardingModal').style.display = 'flex';
+        }
+
+        function showHome() {
+            document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btnHome').classList.add('active');
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('studyView').classList.remove('active');
+            document.getElementById('pageTitle').innerText = translations[currentLang].welcome;
+        }
+
+        function openSubject(btn, subjectName) {
+            document.getElementById('btnHome').classList.remove('active');
+            document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            currentSubject = subjectName;
+            document.getElementById('pageTitle').innerText = subjectName;
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('studyView').classList.add('active');
+
+            document.getElementById('notesInput').value = localStorage.getItem('studyai_' + subjectName) || '';
+        }
+
+        function goToFirstSubject() {
+            const firstBtn = document.querySelector('#sidebarSubjects .subject-btn');
+            if (firstBtn) firstBtn.click();
+        }
+
+        function openTutorialAlert() {
+            alert(translations[currentLang].tutorialMsg);
+        }
+
+        document.getElementById('notesInput').addEventListener('input', () => {
+            if (currentSubject) {
+                localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
+            }
+        });
+
+        function runAction(type) {
+            const text = document.getElementById('notesInput').value.trim();
+            const out = document.getElementById('aiOutput');
+            if (!text) {
+                out.innerText = "⚠️ Scrivi prima un argomento a sinistra!";
+                return;
+            }
+            out.innerText = `⚡ [${currentLang.toUpperCase()}] Modalità ${type.toUpperCase()} attivata per ${currentSubject}!\n\nTesto inserito: "${text.substring(0, 80)}..."\n\n👉 Prossimo step: colleghiamo la chiave API per far generare qui la risposta vera all'IA!`;
         }
     </script>
 </body>
