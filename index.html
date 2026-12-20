@@ -320,6 +320,7 @@
             <div class="form-group animate-up delay-5">
                 <label id="lblSubjects">6. Scegli le tue materie (appariranno a sinistra):</label>
                 <div class="subject-picker-box">
+                    <div id="autocompletehint"></div>
                     <input type="text" class="search-input" id="subjectSearch" placeholder="🔍 Cerca una materia (es. Informatica, Storia, Sistemi...)" oninput="filterSubjects()">
                     <span class="popular-label" id="lblPopular">🔥 Più ricercate (clicca per aggiungere/togliere):</span>
                     <div class="search-results" id="subjectChipsContainer"></div>
@@ -586,7 +587,7 @@
             "⚙️ Meccanica", "🧪 Chimica", "⚛️ Fisica", "🏛️ Latino", "🏺 Greco",
             "🧠 Filosofia", "⚖️ Diritto ed Economia", "🎨 Arte", "🎵 Musica", "🏃 Scienze Motorie"
         ];
-        
+
         var selectedSubjects = new Set(["📖 Italiano", "📚 Storia", "📐 Matematica", "🧬 Scienze", "🇬🇧 Inglese", "💻 Informatica"]);
 
         var translations = {
