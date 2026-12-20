@@ -712,11 +712,16 @@
             selectSingle(btn, 'devicePills');
         }
 
-        function setTheme(theme, btn) {
+      function setTheme(theme, btn) {
             currentTheme = theme;
-            selectSingle(btn, 'themePills');
-            if (theme === 'light') document.body.classList.add('light-theme');
-            else document.body.classList.remove('light-theme');
+            var buttons = document.getElementById('themePills').querySelectorAll('.pill-btn');
+            buttons.forEach(function(b) { b.classList.remove('selected'); });
+            if (btn) btn.classList.add('selected');
+            if (theme === 'light') {
+                document.body.classList.add('light-theme');
+            } else {
+                document.body.classList.remove('light-theme');
+            }
         }
 
         function toggleThemeQuick() {
