@@ -573,7 +573,278 @@
             </div>
         </div>
     </div>
-    document.getElementById('lblLang').innerText = t.lblLang;
+    <script>
+        let currentLang = 'it';
+        let selectedDevice = 'pc';
+        let currentTheme = 'dark';
+        let currentSubject = '';
+
+        const allSubjects = [
+            "📖 Italiano", "📚 Storia", "🌍 Geografia", "📐 Matematica", "🧬 Scienze",
+            "🇬🇧 Inglese", "🇫🇷 Francese", "🇪🇸 Spagnolo", "💻 Informatica", "⚡ Sistemi e Reti",
+            "📡 Telecomunicazioni", "🔌 Elettronica", "⚙️ Meccanica", "🧪 Chimica", "⚛️ Fisica",
+            "🏛️ Latino", "🏺 Greco", "🧠 Filosofia", "⚖️ Diritto ed Economia", "🎨 Arte e Disegno",
+            "🎵 Musica", "🏃 Scienze Motorie", "📊 Economia Aziendale", "🤖 Intelligenza Artificiale"
+        ];
+
+        let selectedSubjects = new Set(["📖 Italiano", "📚 Storia", "📐 Matematica", "🧬 Scienze", "🇬🇧 Inglese", "💻 Informatica"]);
+
+        const translations = {
+            it: {
+                obTitle: "⚡ Configura la tua StudyAI",
+                lblLang: "1. Lingua / Language:",
+                lblDevice: "2. Dispositivo:",
+                lblTheme: "3. Tema App:",
+                lblYear: "4. Che anno fai a scuola?",
+                lblTrack: "5. Che indirizzo delle superiori fai?",
+                lblSubjects: "6. Scegli le tue materie (appariranno a sinistra):",
+                lblPopular: "🔥 Più ricercate (clicca per aggiungere/togliere):",
+                btnStart: "🚀 Avvia StudyAI",
+                homeBtn: "🏠 Home & Tutorial",
+                sidebarSubj: "LE TUE MATERIE:",
+                welcome: "🏠 Benvenuto su StudyAI",
+                c1Title: "1. 🎓 Tutorial",
+                c1Desc: "Guarda come funziona l'app in 3 semplici passaggi.",
+                c2Title: "2. 📌 Spiegazione + Schema",
+                c2Desc: "Trasforma testi lunghi in schemi e riassunti pronti.",
+                c3Title: "3. 🎯 Simulazione Verifica",
+                c3Desc: "Mettiti alla prova con domande prima dell'interrogazione.",
+                btnSchema: "📌 Spiegazione + Schema",
+                btnSum: "📝 Riassunto",
+                btnQuiz: "🎯 Quiz Verifica",
+                tutorialMsg: "🎓 TUTORIAL:\n1. Clicca una materia a sinistra.\n2. Scrivi l'argomento o incolla gli appunti.\n3. Premi Spiegazione + Schema, Riassunto o Quiz!"
+            },
+            en: {
+                obTitle: "⚡ Set up your StudyAI",
+                lblLang: "1. Language:",
+                lblDevice: "2. Device:",
+                lblTheme: "3. App Theme:",
+                lblYear: "4. What school year are you in?",
+                lblTrack: "5. What high school track / major?",
+                lblSubjects: "6. Pick your subjects (shown on the left):",
+                lblPopular: "🔥 Most searched (click to toggle):",
+                btnStart: "🚀 Launch StudyAI",
+                homeBtn: "🏠 Home & Tutorial",
+                sidebarSubj: "YOUR SUBJECTS:",
+                welcome: "🏠 Welcome to StudyAI",
+                c1Title: "1. 🎓 Tutorial",
+                c1Desc: "See how the app works in 3 easy steps.",
+                c2Title: "2. 📌 Explanation + Outline",
+                c2Desc: "Turn long texts into clean outlines and summaries.",
+                c3Title: "3. 🎯 Exam Simulator",
+                c3Desc: "Test yourself with questions before your exam.",
+                btnSchema: "📌 Explanation + Outline",
+                btnSum: "📝 Summary",
+                btnQuiz: "🎯 Exam Quiz",
+                tutorialMsg: "🎓 TUTORIAL:\n1. Pick a subject on the left.\n2. Type a topic or paste your notes.\n3. Click Explanation + Outline, Summary or Quiz!"
+            },
+            fr: {
+                obTitle: "⚡ Configure ton StudyAI",
+                lblLang: "1. Langue :",
+                lblDevice: "2. Appareil :",
+                lblTheme: "3. Thème :",
+                lblYear: "4. Quelle est ton année scolaire ?",
+                lblTrack: "5. Quelle filière au lycée ?",
+                lblSubjects: "6. Choisis tes matières (à gauche) :",
+                lblPopular: "🔥 Plus recherchées (clique pour choisir) :",
+                btnStart: "🚀 Lancer StudyAI",
+                homeBtn: "🏠 Accueil & Tutoriel",
+                sidebarSubj: "TES MATIÈRES :",
+                welcome: "🏠 Bienvenue sur StudyAI",
+                c1Title: "1. 🎓 Tutoriel",
+                c1Desc: "Découvre comment fonctionne l'appli en 3 étapes.",
+                c2Title: "2. 📌 Explication + Schéma",
+                c2Desc: "Transforme tes cours en schémas et résumés.",
+                c3Title: "3. 🎯 Simulation Contrôle",
+                c3Desc: "Teste-toi avec des questions avant le contrôle.",
+                btnSchema: "📌 Explication + Schéma",
+                btnSum: "📝 Résumé",
+                btnQuiz: "🎯 Quiz Contrôle",
+                tutorialMsg: "🎓 TUTORIEL :\n1. Choisis une matière à gauche.\n2. Écris ton cours.\n3. Clique sur Explication + Schéma, Résumé ou Quiz !"
+            },
+            es: {
+                obTitle: "⚡ Configura tu StudyAI",
+                lblLang: "1. Idioma:",
+                lblDevice: "2. Dispositivo:",
+                lblTheme: "3. Tema de la App:",
+                lblYear: "4. ¿En qué curso estás?",
+                lblTrack: "5. ¿Qué rama de bachillerato / instituto?",
+                lblSubjects: "6. Elige tus asignaturas (a la izquierda):",
+                lblPopular: "🔥 Más buscadas (haz clic para elegir):",
+                btnStart: "🚀 Iniciar StudyAI",
+                homeBtn: "🏠 Inicio y Tutorial",
+                sidebarSubj: "TUS ASIGNATURAS:",
+                welcome: "🏠 Bienvenido a StudyAI",
+                c1Title: "1. 🎓 Tutorial",
+                c1Desc: "Mira cómo funciona la app en 3 pasos.",
+                c2Title: "2. 📌 Explicación + Esquema",
+                c2Desc: "Convierte textos largos en esquemas y resúmenes.",
+                c3Title: "3. 🎯 Simulación Examen",
+                c3Desc: "Ponte a prueba antes del examen.",
+                btnSchema: "📌 Explicación + Esquema",
+                btnSum: "📝 Resumen",
+                btnQuiz: "🎯 Quiz Examen",
+                tutorialMsg: "🎓 TUTORIAL:\n1. Elige una asignatura a la izquierda.\n2. Escribe el tema.\n3. ¡Pulsa Explicación + Esquema, Resumen o Quiz!"
+            }
+        };
+
+        window.onload = () => { renderSubjectChips(); };
+
+        function selectSingle(btn, groupId) {
+            document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function setLang(lang, btn) {
+            currentLang = lang;
+            selectSingle(btn, 'langPills');
+            document.getElementById('quickLang').value = lang;
+            applyTranslations();
+        }
+
+        function changeLangFromTop(lang) {
+            currentLang = lang;
+            applyTranslations();
+        }
+
+        function selectDevice(dev, btn) {
+            selectedDevice = dev;
+            selectSingle(btn, 'devicePills');
+        }
+
+        function setTheme(theme, btn) {
+            currentTheme = theme;
+            selectSingle(btn, 'themePills');
+            if (theme === 'light') document.body.classList.add('light-theme');
+            else document.body.classList.remove('light-theme');
+        }
+
+        function toggleThemeQuick() {
+            document.body.classList.toggle('light-theme');
+        }
+
+        function handleYearChange() {
+            const val = document.getElementById('schoolYear').value;
+            const trackGroup = document.getElementById('highSchoolTrackGroup');
+            if (val.startsWith('s')) {
+                trackGroup.style.display = 'flex';
+                suggestTrackSubjects();
+            } else {
+                trackGroup.style.display = 'none';
+            }
+        }
+
+        function suggestTrackSubjects() {
+            const track = document.getElementById('schoolTrack').value;
+            if (track === 'itis') {
+                selectedSubjects.add("💻 Informatica");
+                selectedSubjects.add("⚡ Sistemi e Reti");
+                selectedSubjects.add("📡 Telecomunicazioni");
+            } else if (track === 'scientifico') {
+                selectedSubjects.add("⚛️ Fisica");
+                selectedSubjects.add("🧪 Chimica");
+                selectedSubjects.add("🏛️ Latino");
+            } else if (track === 'classico') {
+                selectedSubjects.add("🏛️ Latino");
+                selectedSubjects.add("🏺 Greco");
+                selectedSubjects.add("🧠 Filosofia");
+            }
+            renderSubjectChips();
+        }
+
+        function renderSubjectChips() {
+            const query = document.getElementById('subjectSearch').value.toLowerCase().trim();
+            const container = document.getElementById('subjectChipsContainer');
+            container.innerHTML = '';
+
+            const listToShow = query === '' ? allSubjects.slice(0, 12) : allSubjects.filter(s => s.toLowerCase().includes(query));
+
+            listToShow.forEach(subj => {
+                const chip = document.createElement('button');
+                chip.className = 'pill-btn' + (selectedSubjects.has(subj) ? ' selected' : '');
+                chip.innerText = subj;
+                chip.onclick = () => {
+                    if (selectedSubjects.has(subj)) selectedSubjects.delete(subj);
+                    else selectedSubjects.add(subj);
+                    renderSubjectChips();
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        function filterSubjects() { renderSubjectChips(); }
+
+        function applyTranslations() {
+            const t = translations[currentLang];
+            document.getElementById('obTitle').innerText = t.obTitle;
+            document.getElementById('lblLang').innerText = t.lblLang;
+            document.getElementById('lblDevice').innerText = t.lblDevice;
+            document.getElementById('lblTheme').innerText = t.lblTheme;
+            window.onload = () => { renderSubjectChips(); };
+
+        function selectSingle(btn, groupId) {
+            document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function setLang(lang, btn) {
+            currentLang = lang;
+            selectSingle(btn, 'langPills');
+            document.getElementById('quickLang').value = lang;
+            applyTranslations();
+        }
+
+        function changeLangFromTop(lang) { currentLang = lang; applyTranslations(); }
+
+        function selectDevice(dev, btn) { selectedDevice = dev; selectSingle(btn, 'devicePills'); }
+
+        function setTheme(theme, btn) {
+            currentTheme = theme;
+            selectSingle(btn, 'themePills');
+            document.body.classList.toggle('light-theme', theme === 'light');
+        }
+
+        function toggleThemeQuick() { document.body.classList.toggle('light-theme'); }
+
+        function handleYearChange() {
+            const val = document.getElementById('schoolYear').value;
+            const trackGroup = document.getElementById('highSchoolTrackGroup');
+            if (val.startsWith('s')) { trackGroup.style.display = 'flex'; suggestTrackSubjects(); }
+            else { trackGroup.style.display = 'none'; }
+        }
+
+        function suggestTrackSubjects() {
+            const track = document.getElementById('schoolTrack').value;
+            if (track === 'itis') { selectedSubjects.add("💻 Informatica"); selectedSubjects.add("⚡ Sistemi e Reti"); selectedSubjects.add("📡 Telecomunicazioni"); }
+            else if (track === 'scientifico') { selectedSubjects.add("⚛️ Fisica"); selectedSubjects.add("🧪 Chimica"); selectedSubjects.add("🏛️ Latino"); }
+            else if (track === 'classico') { selectedSubjects.add("🏛️ Latino"); selectedSubjects.add("🏺 Greco"); selectedSubjects.add("🧠 Filosofia"); }
+            renderSubjectChips();
+        }
+
+        function renderSubjectChips() {
+            const query = document.getElementById('subjectSearch').value.toLowerCase().trim();
+            const container = document.getElementById('subjectChipsContainer');
+            container.innerHTML = '';
+            const listToShow = query === '' ? allSubjects.slice(0, 12) : allSubjects.filter(s => s.toLowerCase().includes(query));
+            listToShow.forEach(subj => {
+                const chip = document.createElement('button');
+                chip.className = 'pill-btn' + (selectedSubjects.has(subj) ? ' selected' : '');
+                chip.innerText = subj;
+                chip.onclick = () => {
+                    if (selectedSubjects.has(subj)) selectedSubjects.delete(subj);
+                    else selectedSubjects.add(subj);
+                    renderSubjectChips();
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        function filterSubjects() { renderSubjectChips(); }
+
+        function applyTranslations() {
+            const t = translations[currentLang];
+            document.getElementById('obTitle').innerText = t.obTitle;
+            document.getElementById('lblLang').innerText = t.lblLang;
             document.getElementById('lblDevice').innerText = t.lblDevice;
             document.getElementById('lblTheme').innerText = t.lblTheme;
             document.getElementById('lblYear').innerText = t.lblYear;
@@ -583,9 +854,7 @@
             document.getElementById('btnStartApp').innerText = t.btnStart;
             document.getElementById('btnHome').innerText = t.homeBtn;
             document.getElementById('lblSidebarSubj').innerText = t.sidebarSubj;
-            if (document.getElementById('homeView').style.display !== 'none') {
-                document.getElementById('pageTitle').innerText = t.welcome;
-            }
+            if (document.getElementById('homeView').style.display !== 'none') document.getElementById('pageTitle').innerText = t.welcome;
             document.getElementById('card1Title').innerText = t.c1Title;
             document.getElementById('card1Desc').innerText = t.c1Desc;
             document.getElementById('card2Title').innerText = t.c2Title;
@@ -598,24 +867,12 @@
         }
 
         function finishOnboarding() {
-            if (selectedSubjects.size === 0) {
-                alert("Seleziona almeno una materia!");
-                return;
-            }
-
-            if (selectedDevice === 'mobile') {
-                document.body.classList.add('mobile-mode');
-            } else {
-                document.body.classList.remove('mobile-mode');
-            }
-
+            if (selectedSubjects.size === 0) { alert("Seleziona almeno una materia!"); return; }
+            document.body.classList.toggle('mobile-mode', selectedDevice === 'mobile');
             const yearSelect = document.getElementById('schoolYear');
-            const yearText = yearSelect.options[yearSelect.selectedIndex].text;
-            document.getElementById('userBadge').innerText = `manu-rl013 • ${yearText}`;
-
+            document.getElementById('userBadge').innerText = `manu-rl013 • ${yearSelect.options[yearSelect.selectedIndex].text}`;
             const sidebar = document.getElementById('sidebarSubjects');
             sidebar.innerHTML = '';
-
             selectedSubjects.forEach((subj, index) => {
                 const btn = document.createElement('button');
                 btn.className = 'subject-btn animate-up';
@@ -624,15 +881,12 @@
                 btn.onclick = () => openSubject(btn, subj);
                 sidebar.appendChild(btn);
             });
-
             document.getElementById('onboardingModal').style.display = 'none';
             applyTranslations();
             showHome();
         }
 
-        function openOnboarding() {
-            document.getElementById('onboardingModal').style.display = 'flex';
-        }
+        function openOnboarding() { document.getElementById('onboardingModal').style.display = 'flex'; }
 
         function showHome() {
             document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
@@ -646,12 +900,10 @@
             document.getElementById('btnHome').classList.remove('active');
             document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
             currentSubject = subjectName;
             document.getElementById('pageTitle').innerText = subjectName;
             document.getElementById('homeView').style.display = 'none';
             document.getElementById('studyView').classList.add('active');
-
             document.getElementById('notesInput').value = localStorage.getItem('studyai_' + subjectName) || '';
         }
 
@@ -660,25 +912,18 @@
             if (firstBtn) firstBtn.click();
         }
 
-        function openTutorialAlert() {
-            alert(translations[currentLang].tutorialMsg);
-        }
+        function openTutorialAlert() { alert(translations[currentLang].tutorialMsg); }
 
         document.getElementById('notesInput').addEventListener('input', () => {
-            if (currentSubject) {
-                localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
-            }
+            if (currentSubject) localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
         });
 
         function runAction(type) {
             const text = document.getElementById('notesInput').value.trim();
             const out = document.getElementById('aiOutput');
-            if (!text) {
-                out.innerText = "⚠️ Scrivi prima un argomento a sinistra!";
-                return;
-            }
+            if (!text) { out.innerText = "⚠️ Scrivi prima un argomento a sinistra!"; return; }
             out.innerText = `⚡ [${currentLang.toUpperCase()}] Modalità ${type.toUpperCase()} attivata per ${currentSubject}!\n\nTesto inserito: "${text.substring(0, 80)}..."\n\n👉 Prossimo step: colleghiamo la chiave API per far generare qui la risposta vera all'IA!`;
         }
-    </script>
-</body>
-</html>
+    <script>
+<body>
+<html>
