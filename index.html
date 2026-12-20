@@ -589,219 +589,100 @@
 
         let selectedSubjects = new Set(["📖 Italiano", "📚 Storia", "📐 Matematica", "🧬 Scienze", "🇬🇧 Inglese", "💻 Informatica"]);
 
-        const translations = {
+const translations = {
             it: {
-                obTitle: "⚡ Configura la tua StudyAI",
-                lblLang: "1. Lingua / Language:",
-                lblDevice: "2. Dispositivo:",
-                lblTheme: "3. Tema App:",
-                lblYear: "4. Che anno fai a scuola?",
-                lblTrack: "5. Che indirizzo delle superiori fai?",
+                obTitle: "⚡ Configura la tua StudyAI", lblLang: "1. Lingua / Language:", lblDevice: "2. Dispositivo:",
+                btnMobile: "📱 Telefono", lblTheme: "3. Tema App:", btnDark: "🌑 Nero", btnLight: "☀️ Bianco",
+                lblYear: "4. Che anno fai a scuola?", lblTrack: "5. Che indirizzo delle superiori fai?",
                 lblSubjects: "6. Scegli le tue materie (appariranno a sinistra):",
+                searchPlaceholder: "🔍 Cerca una materia (es. Informatica, Storia, Sistemi...)",
                 lblPopular: "🔥 Più ricercate (clicca per aggiungere/togliere):",
-                btnStart: "🚀 Avvia StudyAI",
-                homeBtn: "🏠 Home & Tutorial",
-                sidebarSubj: "LE TUE MATERIE:",
-                welcome: "🏠 Benvenuto su StudyAI",
-                c1Title: "1. 🎓 Tutorial",
+                btnStart: "🚀 Avvia StudyAI", homeBtn: "🏠 Home & Tutorial", sidebarSubj: "LE TUE MATERIE:",
+                welcome: "🏠 Benvenuto su StudyAI", c1Title: "1. 🎓 Tutorial",
                 c1Desc: "Guarda come funziona l'app in 3 semplici passaggi.",
-                c2Title: "2. 📌 Spiegazione + Schema",
-                c2Desc: "Trasforma testi lunghi in schemi e riassunti pronti.",
-                c3Title: "3. 🎯 Simulazione Verifica",
-                c3Desc: "Mettiti alla prova con domande prima dell'interrogazione.",
-                btnSchema: "📌 Spiegazione + Schema",
-                btnSum: "📝 Riassunto",
-                btnQuiz: "🎯 Quiz Verifica",
-                tutorialMsg: "🎓 TUTORIAL:\n1. Clicca una materia a sinistra.\n2. Scrivi l'argomento o incolla gli appunti.\n3. Premi Spiegazione + Schema, Riassunto o Quiz!"
+                c2Title: "2. 📌 Spiegazione + Schema", c2Desc: "Trasforma testi lunghi in schemi e riassunti pronti.",
+                c3Title: "3. 🎯 Simulazione Verifica", c3Desc: "Mettiti alla prova con domande prima dell'interrogazione.",
+                btnSchema: "📌 Spiegazione + Schema", btnSum: "📝 Riassunto", btnQuiz: "🎯 Quiz Verifica",
+                years: ["1ª Media", "2ª Media", "3ª Media", "1ª Superiore", "2ª Superiore", "3ª Superiore", "4ª Superiore", "5ª Superiore"],
+                tracks: ["💻 ITIS / Istituto Tecnico", "🔬 Liceo Scientifico", "🏛️ Liceo Classico / Linguistico", "🛠️ Istituto Professionale", "🌍 Altro"],
+                tutorialMsg: "🎓 TUTORIAL:\n1. Clicca una materia a sinistra.\n2. Scrivi l'argomento.\n3. Premi Spiegazione + Schema, Riassunto o Quiz!"
             },
             en: {
-                obTitle: "⚡ Set up your StudyAI",
-                lblLang: "1. Language:",
-                lblDevice: "2. Device:",
-                lblTheme: "3. App Theme:",
-                lblYear: "4. What school year are you in?",
-                lblTrack: "5. What high school track / major?",
+                obTitle: "⚡ Set up your StudyAI", lblLang: "1. Language:", lblDevice: "2. Device:",
+                btnMobile: "📱 Phone", lblTheme: "3. App Theme:", btnDark: "🌑 Dark", btnLight: "☀️ Light",
+                lblYear: "4. What grade / school year are you in?", lblTrack: "5. What high school track / major?",
                 lblSubjects: "6. Pick your subjects (shown on the left):",
+                searchPlaceholder: "🔍 Search a subject (e.g. Computer Science, History, Math...)",
                 lblPopular: "🔥 Most searched (click to toggle):",
-                btnStart: "🚀 Launch StudyAI",
-                homeBtn: "🏠 Home & Tutorial",
-                sidebarSubj: "YOUR SUBJECTS:",
-                welcome: "🏠 Welcome to StudyAI",
-                c1Title: "1. 🎓 Tutorial",
+                btnStart: "🚀 Launch StudyAI", homeBtn: "🏠 Home & Tutorial", sidebarSubj: "YOUR SUBJECTS:",
+                welcome: "🏠 Welcome to StudyAI", c1Title: "1. 🎓 Tutorial",
                 c1Desc: "See how the app works in 3 easy steps.",
-                c2Title: "2. 📌 Explanation + Outline",
-                c2Desc: "Turn long texts into clean outlines and summaries.",
-                c3Title: "3. 🎯 Exam Simulator",
-                c3Desc: "Test yourself with questions before your exam.",
-                btnSchema: "📌 Explanation + Outline",
-                btnSum: "📝 Summary",
-                btnQuiz: "🎯 Exam Quiz",
-                tutorialMsg: "🎓 TUTORIAL:\n1. Pick a subject on the left.\n2. Type a topic or paste your notes.\n3. Click Explanation + Outline, Summary or Quiz!"
+                c2Title: "2. 📌 Explanation + Outline", c2Desc: "Turn long texts into clean outlines and summaries.",
+                c3Title: "3. 🎯 Exam Simulator", c3Desc: "Test yourself with questions before your exam.",
+                btnSchema: "📌 Explanation + Outline", btnSum: "📝 Summary", btnQuiz: "🎯 Exam Quiz",
+                years: ["6th Grade (Middle)", "7th Grade (Middle)", "8th Grade (Middle)", "9th Grade (Freshman)", "10th Grade (Sophomore)", "11th Grade (Junior)", "12th Grade (Senior)", "Final Year"],
+                tracks: ["💻 Tech / Computer Science", "🔬 Science Track", "🏛️ Humanities / Languages", "🛠️ Vocational School", "🌍 Other"],
+                tutorialMsg: "🎓 TUTORIAL:\n1. Pick a subject on the left.\n2. Type a topic.\n3. Click Explanation + Outline, Summary or Quiz!"
             },
             fr: {
-                obTitle: "⚡ Configure ton StudyAI",
-                lblLang: "1. Langue :",
-                lblDevice: "2. Appareil :",
-                lblTheme: "3. Thème :",
-                lblYear: "4. Quelle est ton année scolaire ?",
-                lblTrack: "5. Quelle filière au lycée ?",
+                obTitle: "⚡ Configure ton StudyAI", lblLang: "1. Langue :", lblDevice: "2. Appareil :",
+                btnMobile: "📱 Téléphone", lblTheme: "3. Thème :", btnDark: "🌑 Sombre", btnLight: "☀️ Clair",
+                lblYear: "4. Quelle est ta classe ?", lblTrack: "5. Quelle filière au lycée ?",
                 lblSubjects: "6. Choisis tes matières (à gauche) :",
+                searchPlaceholder: "🔍 Chercher une matière (ex. Informatique, Histoire, Maths...)",
                 lblPopular: "🔥 Plus recherchées (clique pour choisir) :",
-                btnStart: "🚀 Lancer StudyAI",
-                homeBtn: "🏠 Accueil & Tutoriel",
-                sidebarSubj: "TES MATIÈRES :",
-                welcome: "🏠 Bienvenue sur StudyAI",
-                c1Title: "1. 🎓 Tutoriel",
+                btnStart: "🚀 Lancer StudyAI", homeBtn: "🏠 Accueil & Tutoriel", sidebarSubj: "TES MATIÈRES :",
+                welcome: "🏠 Bienvenue sur StudyAI", c1Title: "1. 🎓 Tutoriel",
                 c1Desc: "Découvre comment fonctionne l'appli en 3 étapes.",
-                c2Title: "2. 📌 Explication + Schéma",
-                c2Desc: "Transforme tes cours en schémas et résumés.",
-                c3Title: "3. 🎯 Simulation Contrôle",
-                c3Desc: "Teste-toi avec des questions avant le contrôle.",
-                btnSchema: "📌 Explication + Schéma",
-                btnSum: "📝 Résumé",
-                btnQuiz: "🎯 Quiz Contrôle",
+                c2Title: "2. 📌 Explication + Schéma", c2Desc: "Transforme tes cours en schémas et résumés.",
+                c3Title: "3. 🎯 Simulation Contrôle", c3Desc: "Teste-toi avec des questions avant le contrôle.",
+                btnSchema: "📌 Explication + Schéma", btnSum: "📝 Résumé", btnQuiz: "🎯 Quiz Contrôle",
+                years: ["6ème (Collège)", "5ème (Collège)", "4ème (Collège)", "3ème (Collège)", "Seconde (Lycée)", "Première (Lycée)", "Terminale (Lycée)", "Supérieur"],
+                tracks: ["💻 STI2D / Informatique & Tech", "🔬 Filière Scientifique", "🏛️ Littéraire / Langues", "🛠️ Lycée Professionnel", "🌍 Autre"],
                 tutorialMsg: "🎓 TUTORIEL :\n1. Choisis une matière à gauche.\n2. Écris ton cours.\n3. Clique sur Explication + Schéma, Résumé ou Quiz !"
             },
             es: {
-                obTitle: "⚡ Configura tu StudyAI",
-                lblLang: "1. Idioma:",
-                lblDevice: "2. Dispositivo:",
-                lblTheme: "3. Tema de la App:",
-                lblYear: "4. ¿En qué curso estás?",
-                lblTrack: "5. ¿Qué rama de bachillerato / instituto?",
+                obTitle: "⚡ Configura tu StudyAI", lblLang: "1. Idioma:", lblDevice: "2. Dispositivo:",
+                btnMobile: "📱 Teléfono", lblTheme: "3. Tema de la App:", btnDark: "🌑 Oscuro", btnLight: "☀️ Claro",
+                lblYear: "4. ¿En qué curso estás?", lblTrack: "5. ¿Qué rama de bachillerato?",
                 lblSubjects: "6. Elige tus asignaturas (a la izquierda):",
+                searchPlaceholder: "🔍 Buscar asignatura (ej. Informática, Historia, Mates...)",
                 lblPopular: "🔥 Más buscadas (haz clic para elegir):",
-                btnStart: "🚀 Iniciar StudyAI",
-                homeBtn: "🏠 Inicio y Tutorial",
-                sidebarSubj: "TUS ASIGNATURAS:",
-                welcome: "🏠 Bienvenido a StudyAI",
-                c1Title: "1. 🎓 Tutorial",
+                btnStart: "🚀 Iniciar StudyAI", homeBtn: "🏠 Inicio y Tutorial", sidebarSubj: "TUS ASIGNATURAS:",
+                welcome: "🏠 Bienvenido a StudyAI", c1Title: "1. 🎓 Tutorial",
                 c1Desc: "Mira cómo funciona la app en 3 pasos.",
-                c2Title: "2. 📌 Explicación + Esquema",
-                c2Desc: "Convierte textos largos en esquemas y resúmenes.",
-                c3Title: "3. 🎯 Simulación Examen",
-                c3Desc: "Ponte a prueba antes del examen.",
-                btnSchema: "📌 Explicación + Esquema",
-                btnSum: "📝 Resumen",
-                btnQuiz: "🎯 Quiz Examen",
+                c2Title: "2. 📌 Explicación + Esquema", c2Desc: "Convierte textos largos en esquemas y resúmenes.",
+                c3Title: "3. 🎯 Simulación Examen", c3Desc: "Ponte a prueba antes del examen.",
+                btnSchema: "📌 Explicación + Esquema", btnSum: "📝 Resumen", btnQuiz: "🎯 Quiz Examen",
+                years: ["1º ESO", "2º ESO", "3º ESO", "4º ESO", "1º Bachillerato", "2º Bachillerato", "FP Grado Medio", "FP Grado Superior"],
+                tracks: ["💻 Tecnológico / Informática", "🔬 Ciencias", "🏛️ Humanidades y Artes", "🛠️ Formación Profesional", "🌍 Otro"],
                 tutorialMsg: "🎓 TUTORIAL:\n1. Elige una asignatura a la izquierda.\n2. Escribe el tema.\n3. ¡Pulsa Explicación + Esquema, Resumen o Quiz!"
             }
         };
 
-        window.onload = () => { renderSubjectChips(); };
+        function setText(id, text) {
+            var el = document.getElementById(id);
+            if (el && text) el.innerText = text;
+        }
 
         function selectSingle(btn, groupId) {
-            document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
+            var buttons = document.getElementById(groupId).querySelectorAll('.pill-btn');
+            buttons.forEach(function(b) { b.classList.remove('selected'); });
+            if (btn) btn.classList.add('selected');
         }
 
         function setLang(lang, btn) {
             currentLang = lang;
             selectSingle(btn, 'langPills');
-            document.getElementById('quickLang').value = lang;
+            var topSel = document.getElementById('quickLang');
+            if (topSel) topSel.value = lang;
             applyTranslations();
-        }
-
-        function changeLangFromTop(lang) {
-            currentLang = lang;
-            applyTranslations();
-        }
-
-        function selectDevice(dev, btn) {
-            selectedDevice = dev;
-            selectSingle(btn, 'devicePills');
-        }
-
-       function setTheme(theme, btn) {
-            currentTheme = theme;
-            var buttons = document.getElementById('themePills').querySelectorAll('.pill-btn');
-            buttons.forEach(function(b) { b.classList.remove('selected'); });
-            if (btn) btn.classList.add('selected');
-            if (theme === 'light') {
-                document.body.classList.add('light-theme');
-            } else {
-                document.body.classList.remove('light-theme');
-            }
-        }
-
-        function toggleThemeQuick() {
-            document.body.classList.toggle('light-theme');
-        }
-
-        function handleYearChange() {
-            const val = document.getElementById('schoolYear').value;
-            const trackGroup = document.getElementById('highSchoolTrackGroup');
-            if (val.startsWith('s')) {
-                trackGroup.style.display = 'flex';
-                suggestTrackSubjects();
-            } else {
-                trackGroup.style.display = 'none';
-            }
-        }
-
-        function suggestTrackSubjects() {
-            const track = document.getElementById('schoolTrack').value;
-            if (track === 'itis') {
-                selectedSubjects.add("💻 Informatica");
-                selectedSubjects.add("⚡ Sistemi e Reti");
-                selectedSubjects.add("📡 Telecomunicazioni");
-            } else if (track === 'scientifico') {
-                selectedSubjects.add("⚛️ Fisica");
-                selectedSubjects.add("🧪 Chimica");
-                selectedSubjects.add("🏛️ Latino");
-            } else if (track === 'classico') {
-                selectedSubjects.add("🏛️ Latino");
-                selectedSubjects.add("🏺 Greco");
-                selectedSubjects.add("🧠 Filosofia");
-            }
             renderSubjectChips();
         }
 
-        function renderSubjectChips() {
-            const query = document.getElementById('subjectSearch').value.toLowerCase().trim();
-            const container = document.getElementById('subjectChipsContainer');
-            container.innerHTML = '';
-
-            const listToShow = query === '' ? allSubjects.slice(0, 12) : allSubjects.filter(s => s.toLowerCase().includes(query));
-
-            listToShow.forEach(subj => {
-                const chip = document.createElement('button');
-                chip.className = 'pill-btn' + (selectedSubjects.has(subj) ? ' selected' : '');
-                chip.innerText = subj;
-                chip.onclick = () => {
-                    if (selectedSubjects.has(subj)) selectedSubjects.delete(subj);
-                    else selectedSubjects.add(subj);
-                    renderSubjectChips();
-                };
-                container.appendChild(chip);
-            });
-        }
-
-        function filterSubjects() { renderSubjectChips(); }
-
-        function applyTranslations() {}
-            const t = translations[currentLang];
-            document.getElementById('obTitle').innerText = t.obTitle;
-            document.getElementById('lblLang').innerText = t.lblLang;
-            document.getElementById('lblDevice').innerText = t.lblDevice;
-            document.getElementById('lblTheme').innerText = t.lblTheme;
-            window.onload = () => { renderSubjectChips(); };
-
-        function selectSingle(btn, groupId) {
-            document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-        }
-
-        function setLang(lang, btn) {
-            currentLang = lang;
-            selectSingle(btn, 'langPills');
-            document.getElementById('quickLang').value = lang;
-            applyTranslations();
-        }
-
-        function changeLangFromTop(lang) { currentLang = lang; applyTranslations(); }
-
+        function changeLangFromTop(lang) { currentLang = lang; applyTranslations(); renderSubjectChips(); }
         function selectDevice(dev, btn) { selectedDevice = dev; selectSingle(btn, 'devicePills'); }
+        function toggleThemeQuick() { document.body.classList.toggle('light-theme'); }
 
         function setTheme(theme, btn) {
             currentTheme = theme;
@@ -809,17 +690,15 @@
             document.body.classList.toggle('light-theme', theme === 'light');
         }
 
-        function toggleThemeQuick() { document.body.classList.toggle('light-theme'); }
-
         function handleYearChange() {
-            const val = document.getElementById('schoolYear').value;
-            const trackGroup = document.getElementById('highSchoolTrackGroup');
+            var val = document.getElementById('schoolYear').value;
+            var trackGroup = document.getElementById('highSchoolTrackGroup');
             if (val.startsWith('s')) { trackGroup.style.display = 'flex'; suggestTrackSubjects(); }
             else { trackGroup.style.display = 'none'; }
         }
 
         function suggestTrackSubjects() {
-            const track = document.getElementById('schoolTrack').value;
+            var track = document.getElementById('schoolTrack').value;
             if (track === 'itis') { selectedSubjects.add("💻 Informatica"); selectedSubjects.add("⚡ Sistemi e Reti"); selectedSubjects.add("📡 Telecomunicazioni"); }
             else if (track === 'scientifico') { selectedSubjects.add("⚛️ Fisica"); selectedSubjects.add("🧪 Chimica"); selectedSubjects.add("🏛️ Latino"); }
             else if (track === 'classico') { selectedSubjects.add("🏛️ Latino"); selectedSubjects.add("🏺 Greco"); selectedSubjects.add("🧠 Filosofia"); }
@@ -827,15 +706,16 @@
         }
 
         function renderSubjectChips() {
-            const query = document.getElementById('subjectSearch').value.toLowerCase().trim();
-            const container = document.getElementById('subjectChipsContainer');
+            var query = document.getElementById('subjectSearch').value.toLowerCase().trim();
+            var container = document.getElementById('subjectChipsContainer');
+            if (!container) return;
             container.innerHTML = '';
-            const listToShow = query === '' ? allSubjects.slice(0, 12) : allSubjects.filter(s => s.toLowerCase().includes(query));
-            listToShow.forEach(subj => {
-                const chip = document.createElement('button');
+            var listToShow = query === '' ? allSubjects.slice(0, 12) : allSubjects.filter(function(s) { return s.toLowerCase().includes(query); });
+            listToShow.forEach(function(subj) {
+                var chip = document.createElement('button');
                 chip.className = 'pill-btn' + (selectedSubjects.has(subj) ? ' selected' : '');
                 chip.innerText = subj;
-                chip.onclick = () => {
+                chip.onclick = function() {
                     if (selectedSubjects.has(subj)) selectedSubjects.delete(subj);
                     else selectedSubjects.add(subj);
                     renderSubjectChips();
@@ -847,30 +727,50 @@
         function filterSubjects() { renderSubjectChips(); }
 
         function applyTranslations() {
-            const t = translations[currentLang];
-            document.getElementById('obTitle').innerText = t.obTitle;
-            document.getElementById('lblLang').innerText = t.lblLang;
-            document.getElementById('lblDevice').innerText = t.lblDevice;
-            document.getElementById('lblTheme').innerText = t.lblTheme;
-            document.getElementById('lblYear').innerText = t.lblYear;
-            document.getElementById('lblTrack').innerText = t.lblTrack;
-            document.getElementById('lblSubjects').innerText = t.lblSubjects;
-            document.getElementById('lblPopular').innerText = t.lblPopular;
-            document.getElementById('btnStartApp').innerText = t.btnStart;
-            document.getElementById('btnHome').innerText = t.homeBtn;
-            document.getElementById('lblSidebarSubj').innerText = t.sidebarSubj;
-            if (document.getElementById('homeView').style.display !== 'none') document.getElementById('pageTitle').innerText = t.welcome;
-            document.getElementById('card1Title').innerText = t.c1Title;
-            document.getElementById('card1Desc').innerText = t.c1Desc;
-            document.getElementById('card2Title').innerText = t.c2Title;
-            document.getElementById('card2Desc').innerText = t.c2Desc;
-            document.getElementById('card3Title').innerText = t.c3Title;
-            document.getElementById('card3Desc').innerText = t.c3Desc;
-            document.getElementById('btnDoSchema').innerText = t.btnSchema;
-            document.getElementById('btnDoSummary').innerText = t.btnSum;
-            document.getElementById('btnDoQuiz').innerText = t.btnQuiz;
+            var t = translations[currentLang];
+            if (!t) return;
+            setText('obTitle', t.obTitle);
+            setText('lblLang', t.lblLang);
+            setText('lblDevice', t.lblDevice);
+            setText('lblTheme', t.lblTheme);
+            setText('lblYear', t.lblYear);
+            setText('lblTrack', t.lblTrack);
+            setText('lblSubjects', t.lblSubjects);
+            setText('lblPopular', t.lblPopular);
+            setText('btnStartApp', t.btnStart);
+            setText('btnHome', t.homeBtn);
+            setText('lblSidebarSubj', t.sidebarSubj);
+
+            var devBtns = document.querySelectorAll('#devicePills .pill-btn');
+            if (devBtns[1]) devBtns[1].innerText = t.btnMobile;
+            var themeBtns = document.querySelectorAll('#themePills .pill-btn');
+            if (themeBtns[0]) themeBtns[0].innerText = t.btnDark;
+            if (themeBtns[1]) themeBtns[1].innerText = t.btnLight;
+
+            var searchInp = document.getElementById('subjectSearch');
+            if (searchInp) searchInp.placeholder = t.searchPlaceholder;
+
+            var yearOpts = document.querySelectorAll('#schoolYear option');
+            t.years.forEach(function(label, i) { if (yearOpts[i]) yearOpts[i].innerText = label; });
+            var trackOpts = document.querySelectorAll('#schoolTrack option');
+            t.tracks.forEach(function(label, i) { if (trackOpts[i]) trackOpts[i].innerText = label; });
+
+            var homeView = document.getElementById('homeView');
+            if (homeView && homeView.style.display !== 'none') setText('pageTitle', t.welcome);
+            setText('card1Title', t.c1Title);
+            setText('card1Desc', t.c1Desc);
+            setText('card2Title', t.c2Title);
+            setText('card2Desc', t.c2Desc);
+            setText('card3Title', t.c3Title);
+            setText('card3Desc', t.c3Desc);
+            setText('btnDoSchema', t.btnSchema);
+            setText('btnDoSummary', t.btnSum);
+            setText('btnDoQuiz', t.btnQuiz);
         }
 
+        window.onload = function() { renderSubjectChips(); };
+
+        
         function finishOnboarding() {
             if (selectedSubjects.size === 0) { alert("Seleziona almeno una materia!"); return; }
             document.body.classList.toggle('mobile-mode', selectedDevice === 'mobile');
