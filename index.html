@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI - by manu-dev01</title>
+    <style>
+        :root {
+            --bg-dark: #0f1117;
+            --bg-card: #181b24;
+            --bg-input: #222634;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #2e3344;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .dev-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: -10px;
+        }
+
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .subject-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .subject-btn:hover, .subject-btn.active {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .panel h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            flex: 1;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            color: var(--text-main);
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #2c3142;
+        }
+
+        .output-box {
+            flex: 1;
+            background-color: var(--bg-input);
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">⚡ StudyAI v0.1</div>
+        <div class="dev-tag">by manu-dev01</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">Seleziona materia:</p>
+        <div class="subject-list" id="subjectList">
+            <button class="subject-btn active" onclick="selectSubject(this, 'Storia')">📚 Storia</button>
+            <button class="subject-btn" onclick="selectSubject(this, 'Scienze')">🧬 Scienze</button>
+            <button class="subject-btn" onclick="selectSubject(this, 'Inglese')">🇬🇧 Inglese</button>
+            <button class="subject-btn" onclick="selectSubject(this, 'Informatica')">💻 Informatica</button>
+            <button class="subject-btn" onclick="selectSubject(this, 'Matematica')">📐 Matematica</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1 id="currentSubjectTitle">📚 Storia</h1>
+            <span class="badge">Day 1 • Online</span>
+        </div>
+
+        <div class="workspace">
+            <div class="panel">
+                <h3>1. Incolla appunti o argomento</h3>
+                <textarea id="notesInput" placeholder="Scrivi o incolla qui il testo da studiare..."></textarea>
+                <div class="actions">
+                    <button class="btn" onclick="generateAction('schema')">📌 Crea Schema</button>
+                    <button class="btn" onclick="generateAction('riassunto')">📝 Riassumi</button>
+                    <button class="btn btn-secondary" onclick="generateAction('quiz')">❓ 3 Domande</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>2. Risposta del Tutor IA</h3>
+                <div class="output-box" id="aiOutput">Bella manu-dev01! 🚀
+Questa è la prima schermata della tua app. Scrivi qualcosa a sinistra e clicca i pulsanti per provarla!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSubject = 'Storia';
+
+        window.onload = () => loadNotes();
+
+        function selectSubject(btn, subject) {
+            saveNotes();
+            document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSubject = subject;
+            document.getElementById('currentSubjectTitle').innerText = btn.innerText;
+            loadNotes();
+        }
+
+        function saveNotes() {
+            localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
+        }
+
+        function loadNotes() {
+            document.getElementById('notesInput').value = localStorage.getItem('studyai_' + currentSubject) || '';
+        }
+
+        document.getElementById('notesInput').addEventListener('input', saveNotes);
+
+        function generateAction(type) {
+            const text = document.getElementById('notesInput').value.trim();
+            const output = document.getElementById('aiOutput');
+
+            if (!text) {
+                output.innerText = "⚠️ Scrivi prima qualcosa nella casella a sinistra!";
+                return;
+            }
+
+            if (type === 'schema') {
+                output.innerText = `📌 SCHEMA PRONTO (${currentSubject})\n\nHai inserito ${text.length} caratteri. Al Day 2 qui comparirà lo schema generato dall'IA vera!`;
+            } else if (type === 'riassunto') {
+                output.innerText = `📝 RIASSUNTO PRONTO (${currentSubject})\n\nPronto a sintetizzare i tuoi appunti!`;
+            } else if (type === 'quiz') {
+                output.innerText = `❓ QUIZ PRONTO (${currentSubject})\n\nPronto a interrogarti su ${currentSubject}!`;
+            }
+        }
+    </script>
+</body>
+</html>
