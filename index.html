@@ -662,10 +662,9 @@
         };
         function setText(id, text) { var el = document.getElementById(id); if (el && text) el.innerText = text; }
 
-        function selectSingle(btn, groupId) {
-            var group = document.getElementById(groupId);
-            if (!group) return;
-            group.querySelectorAll('.pill-btn').forEach(function(b) { b.classList.remove('selected'); });
+       function selectSingle(btn, groupId) {
+            var list = document.getElementById(groupId).getElementsByTagName('button');
+            for (var i = 0; i < list.length; i++) { list[i].classList.remove('selected'); }
             if (btn) btn.classList.add('selected');
         }
 
