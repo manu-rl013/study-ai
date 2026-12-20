@@ -712,7 +712,7 @@
             selectSingle(btn, 'devicePills');
         }
 
-      function setTheme(theme, btn) {
+       function setTheme(theme, btn) {
             currentTheme = theme;
             var buttons = document.getElementById('themePills').querySelectorAll('.pill-btn');
             buttons.forEach(function(b) { b.classList.remove('selected'); });
@@ -779,7 +779,7 @@
 
         function filterSubjects() { renderSubjectChips(); }
 
-        function applyTranslations() {
+        function applyTranslations() {}
             const t = translations[currentLang];
             document.getElementById('obTitle').innerText = t.obTitle;
             document.getElementById('lblLang').innerText = t.lblLang;
@@ -929,6 +929,6 @@
             if (!text) { out.innerText = "⚠️ Scrivi prima un argomento a sinistra!"; return; }
             out.innerText = `⚡ [${currentLang.toUpperCase()}] Modalità ${type.toUpperCase()} attivata per ${currentSubject}!\n\nTesto inserito: "${text.substring(0, 80)}..."\n\n👉 Prossimo step: colleghiamo la chiave API per far generare qui la risposta vera all'IA!`;
         }
-    <script>
-<body>
-<html>
+    </script>
+</body>
+</body>
