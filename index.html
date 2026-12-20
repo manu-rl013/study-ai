@@ -436,7 +436,57 @@
         </div>
 
         <div class="workspace" id="studyView">
-            
+          <div id="profileView" style="display: none; flex-direction: column; gap: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;" class="animate-up delay-1">
+                <div class="panel">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 58px; height: 58px; border-radius: 16px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff;">🧑‍💻</div>
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 800;">manu-rl013</h2>
+                            <p id="fullProfileSince" style="font-size: 0.85rem; color: var(--text-muted);">Su StudyAI da oggi</p>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-input); padding: 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Ultima materia:</span><span id="profileLastSubj" style="color: var(--accent);">Nessuna</span></div>
+                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Materie attive:</span><span id="fullSubjCount">0</span></div>
+                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Appunti salvati:</span><span id="fullNotesCount">0</span></div>
+                    </div>
+                </div>
+                <div class="panel" style="justify-content: center;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">⭐ VALUTAZIONE PERCORSO (1 - 10)</p>
+                    <div style="display: flex; align-items: baseline; gap: 8px;">
+                        <span id="fullScoreText" style="font-size: 2.5rem; font-weight: 800; color: #10b981;">5.0</span>
+                        <span style="color: var(--text-muted);">/ 10</span>
+                    </div>
+                    <div style="width: 100%; height: 12px; background: var(--bg-input); border-radius: 8px; overflow: hidden;">
+                        <div id="fullScoreBar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel animate-up delay-2">
+                <h3 style="font-size: 0.95rem; color: var(--text-muted);">🕒 STORICO QUIZ, SCHEMI E ATTIVITÀ</h3>
+                <div id="recentActivityList" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;">
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Nessuna attività ancora: apri una materia e inizia a studiare!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace" id="studyView">
+            <div class="panel">
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
+                <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn" id="btnDoSchema" onclick="runAction('schema')">📌 Spiegazione + Schema</button>
+                    <button class="btn" id="btnDoSummary" onclick="runAction('riassunto')">📝 Riassunto</button>
+                    <button class="btn btn-secondary" id="btnDoQuiz" onclick="runAction('quiz')">🎯 Quiz Verifica</button>
+                </div>
+            </div>
+            <div class="panel">
+                <h3 style="font-size: 0.85rem; color: var(--text-muted);">2. RISPOSTA DEL TUTOR IA</h3>
+                <div class="output-box" id="aiOutput">Seleziona un pulsante a sinistra per iniziare!</div>
+            </div>
+        </div>
+    </div>  
             <div class="panel">
                 <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
                 <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
