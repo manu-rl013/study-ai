@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudyAI v0.3 - by manu-rl013</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
@@ -293,7 +291,6 @@
             </div>
 
             <div class="form-group animate-up delay-4">
-                <label id="lblYear">4. Che anno fai a scuola?</label>
                 <select id="schoolYear" onchange="handleYearChange()">
                     <option value="m1">1ª Media</option>
                     <option value="m2">2ª Media</option>
@@ -307,7 +304,7 @@
             </div>
 
             <div class="form-group animate-up delay-4" id="highSchoolTrackGroup" style="display: none;">
-                <label id="lblTrack">5. Che indirizzo delle superiori fai?</label>
+                <label id="lblTrack" for="schoolTrack">6. Che indirizzo delle superiori fai?</label>
                 <select id="schoolTrack" onchange="suggestTrackSubjects()">
                     <option value="itis">💻 ITIS / Istituto Tecnico</option>
                     <option value="scientifico">🔬 Liceo Scientifico</option>
