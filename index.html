@@ -464,6 +464,24 @@
 
             </div>
         </div>
+
+<div class="workspace" id="studyView">
+            <div class="panel">
+                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblNotes">1. APPUNTI O ARGOMENTO</p>
+                <textarea id="studyNotes" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn" onclick="runAI('schema')" id="btnActionSchema">📌 Spiegazione + Schema</button>
+                    <button class="btn btn-secondary" onclick="runAI('riassunto')" id="btnActionSummary">📝 Riassunto</button>
+                    <button class="btn btn-secondary" onclick="runAI('quiz')" id="btnActionQuiz">🎯 Quiz Verifica</button>
+                </div>
+            </div>
+            <div class="panel">
+                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblAiOut">2. RISPOSTA DEL TUTOR AI</p>
+                <div class="output-box" id="aiOutput">Seleziona una materia a sinistra per iniziare!</div>
+            </div>
+        </div>
+    </div>
+
    <script>
         var currentLang = 'it';
         var selectedDevice = 'pc';
@@ -690,9 +708,12 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
 
         function openTutorialAlert() { alert(translations[currentLang].tutorialMsg); }
 
-      document.getElementById('studyNotes').addEventListener('input', function() {
-    if (currentSubject) localStorage.setItem('studyai_' + currentSubject, document.getElementById('studyNotes').value);
-});
+const notesBox = document.getElementById('studyNotes');
+if (notesBox) {
+    notesBox.addEventListener('input', function() {
+        if (currentSubject) localStorage.setItem('studyai_' + currentSubject, notesBox.value);
+    });
+}
         
 
       function logActivity(label) {
@@ -1176,6 +1197,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (typeof updateProfileUI === 'function') updateProfileUI();
 });
+
 
     </script>
 </body>
