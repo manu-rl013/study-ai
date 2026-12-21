@@ -459,21 +459,66 @@
 
             <div class="panel" style="gap: 12px;">
                 <h3 style="font-size: 1.05rem; color: var(--accent);">📋 I tuoi Dati</h3>
-                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div><div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div></div>
-                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="editProfileName()" title="Modifica Nome">✏️</button>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 10px;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div>
+                        <div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div>
+                        <input type="text" id="inlineNameInput" class="search-input" style="display: none; margin-top: 6px; padding: 7px 10px; font-size: 0.92rem;" onkeydown="if(event.key==='Enter') saveInlineName()" onblur="saveInlineName()">
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineName()" title="Modifica Nome">✏️</button>
                 </div>
+
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div><div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div></div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div>
+                        <div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div>
+                    </div>
                     <span style="font-size: 0.85rem; color: var(--text-muted);" title="Data fissa non modificabile">🔒</span>
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div><div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div></div>
-                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="openOnboarding()" title="Modifica Anno">✏️</button>
+
+                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div>
+                            <div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineBox('inlineYearBox')" title="Modifica Anno">✏️</button>
+                    </div>
+                    <div id="inlineYearBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                        <select id="inlineYearSelect" onchange="syncInlineYear(this.value)">
+                            <option value="m1">1ª Media</option>
+                            <option value="m2">2ª Media</option>
+                            <option value="m3">3ª Media</option>
+                            <option value="s1">1ª Superiore</option>
+                            <option value="s2">2ª Superiore</option>
+                            <option value="s3">3ª Superiore</option>
+                            <option value="s4">4ª Superiore</option>
+                            <option value="s5">5ª Superiore</option>
+                        </select>
+                        <select id="inlineTrackSelect" style="display: none;" onchange="syncInlineTrack(this.value)">
+                            <option value="itis">💻 ITIS / Istituto Tecnico</option>
+                            <option value="scientifico">🔬 Liceo Scientifico</option>
+                            <option value="classico">🏛️ Liceo Classico / Linguistico</option>
+                            <option value="professionale">🛠️ Istituto Professionale</option>
+                            <option value="altro">🌍 Altro</option>
+                        </select>
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineYearBox')">✓ Fatto</button>
+                    </div>
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 12px;">
-                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div><div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div></div>
-                    <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openOnboarding()" title="Modifica Materie">✏️</button>
+
+                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div>
+                            <div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openInlineSubjects()" title="Modifica Materie">✏️</button>
+                    </div>
+                    <div id="inlineSubjectsBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                        <div id="inlineSubjectsChips" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto;"></div>
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineSubjectsBox')">✓ Fatto</button>
+                    </div>
                 </div>
             </div>
 
@@ -907,6 +952,152 @@ function editProfileName() {
 }
 
 window.addEventListener('DOMContentLoaded', initProfileAndStreak);
+
+function toggleInlineName() {
+    const txt = document.getElementById('profRowName');
+    const inp = document.getElementById('inlineNameInput');
+    if (inp.style.display === 'none') {
+        inp.value = txt.textContent;
+        txt.style.display = 'none';
+        inp.style.display = 'block';
+        inp.focus();
+        inp.select();
+    } else {
+        saveInlineName();
+    }
+}
+
+function saveInlineName() {
+    const txt = document.getElementById('profRowName');
+    const inp = document.getElementById('inlineNameInput');
+    const val = inp.value.trim();
+    if (val) localStorage.setItem('studyai_username', val);
+    inp.style.display = 'none';
+    txt.style.display = 'block';
+    updateProfileUI();
+}
+
+function toggleInlineBox(id) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? 'flex' : 'none';
+    if (id === 'inlineYearBox' && isHidden) {
+        const mainYear = document.getElementById('schoolYear');
+        const mainTrack = document.getElementById('schoolTrack');
+        const inYear = document.getElementById('inlineYearSelect');
+        const inTrack = document.getElementById('inlineTrackSelect');
+        if (mainYear && inYear) inYear.value = mainYear.value;
+        if (mainTrack && inTrack) {
+            inTrack.value = mainTrack.value;
+            inTrack.style.display = mainYear.value.startsWith('s') ? 'block' : 'none';
+        }
+    }
+}
+
+function syncInlineYear(val) {
+    const mainYear = document.getElementById('schoolYear');
+    const inTrack = document.getElementById('inlineTrackSelect');
+    if (mainYear) {
+        mainYear.value = val;
+        if (typeof handleYearChange === 'function') handleYearChange();
+    }
+    if (inTrack) inTrack.style.display = val.startsWith('s') ? 'block' : 'none';
+    localStorage.setItem('studyai_year', val);
+    updateProfileUI();
+}
+
+function syncInlineTrack(val) {
+    const mainTrack = document.getElementById('schoolTrack');
+    if (mainTrack) {
+        mainTrack.value = val;
+        if (typeof suggestTrackSubjects === 'function') suggestTrackSubjects();
+    }
+    localStorage.setItem('studyai_track', val);
+    saveSidebarSubjectsToStorage();
+    updateProfileUI();
+}
+
+function openInlineSubjects() {
+    toggleInlineBox('inlineSubjectsBox');
+    renderInlineSubjectChips();
+}
+
+function renderInlineSubjectChips() {
+    const container = document.getElementById('inlineSubjectsChips');
+    if (!container) return;
+    const allList = (typeof allSubjects !== 'undefined' && Array.isArray(allSubjects))
+        ? allSubjects
+        : ['📚 Italiano', '🏛️ Storia', '🌍 Geografia', '📐 Matematica', '🔬 Scienze', '🇬🇧 Inglese', '🇫🇷 Francese', '🇪🇸 Spagnolo', '📏 Tecnologia', '💻 Informatica', '🌐 Sistemi e Reti', '📡 Telecomunicazioni', '🎨 Arte', '🎵 Musica', '🏃 Educazione Fisica'];
+    const active = Array.from(document.querySelectorAll('#sidebarSubjects .subject-btn')).map(b => b.textContent.trim());
+    container.innerHTML = '';
+    allList.forEach(sub => {
+        const isSel = active.includes(sub);
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn' + (isSel ? ' selected' : '');
+        btn.style.padding = '6px 10px';
+        btn.style.fontSize = '0.78rem';
+        btn.textContent = sub;
+        btn.onclick = () => {
+            toggleSidebarSubjectDirect(sub);
+            renderInlineSubjectChips();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function toggleSidebarSubjectDirect(subName) {
+    const sidebar = document.getElementById('sidebarSubjects');
+    if (!sidebar) return;
+    const existing = Array.from(sidebar.querySelectorAll('.subject-btn')).find(b => b.textContent.trim() === subName);
+    if (existing) {
+        existing.remove();
+    } else {
+        const b = document.createElement('button');
+        b.className = 'subject-btn';
+        b.textContent = subName;
+        b.onclick = function() { openSubject(this, subName); };
+        sidebar.appendChild(b);
+    }
+    saveSidebarSubjectsToStorage();
+    updateProfileUI();
+}
+
+function saveSidebarSubjectsToStorage() {
+    const list = Array.from(document.querySelectorAll('#sidebarSubjects .subject-btn')).map(b => b.textContent.trim());
+    localStorage.setItem('studyai_subjects', JSON.stringify(list));
+}
+
+function restoreSavedSetup() {
+    const savedYear = localStorage.getItem('studyai_year');
+    const savedTrack = localStorage.getItem('studyai_track');
+    const savedSubs = JSON.parse(localStorage.getItem('studyai_subjects') || 'null');
+    if (savedYear && document.getElementById('schoolYear')) {
+        document.getElementById('schoolYear').value = savedYear;
+        if (typeof handleYearChange === 'function') handleYearChange();
+    }
+    if (savedTrack && document.getElementById('schoolTrack')) {
+        document.getElementById('schoolTrack').value = savedTrack;
+    }
+    if (Array.isArray(savedSubs) && savedSubs.length > 0) {
+        const sidebar = document.getElementById('sidebarSubjects');
+        if (sidebar) {
+            sidebar.innerHTML = '';
+            savedSubs.forEach(sub => {
+                const b = document.createElement('button');
+                b.className = 'subject-btn';
+                b.textContent = sub;
+                b.onclick = function() { openSubject(this, sub); };
+                sidebar.appendChild(b);
+            });
+        }
+    } else if (document.querySelectorAll('#sidebarSubjects .subject-btn').length === 0) {
+        ['📚 Italiano', '🏛️ Storia', '📐 Matematica', '🔬 Scienze', '🇬🇧 Inglese', '💻 Informatica'].forEach(sub => toggleSidebarSubjectDirect(sub));
+    }
+    updateProfileUI();
+}
+
+window.addEventListener('DOMContentLoaded', restoreSavedSetup);
     </script>
 </body>
 </html>
