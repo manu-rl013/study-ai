@@ -351,8 +351,6 @@
                 <div id="profileScoreBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
             </div>
         </div>
-            </div>
-        </div>
 
         <button class="nav-home-btn active" id="btnHome" onclick="showHome()">🏠 Home & Tutorial</button>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;" id="lblSidebarSubj">LE TUE MATERIE:</p>
@@ -436,8 +434,7 @@
             </div>
         </div>
 
-        <div class="workspace" id="studyView">
-          <div id="profileView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
+    <div id="profileView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
             <div class="panel" style="align-items: center; text-align: center; gap: 12px;">
                 <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
                 <div onclick="document.getElementById('avatarFileInput').click()" title="Tocca per cambiare foto o usare la fotocamera" style="position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--bg-input); border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px var(--accent-glow);">
@@ -458,36 +455,20 @@
 
             <div class="panel" style="gap: 12px;">
                 <h3 style="font-size: 1.05rem; color: var(--accent);">📋 I tuoi Dati</h3>
-
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div>
-                        <div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div>
-                    </div>
+                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div><div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div></div>
                     <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="editProfileName()" title="Modifica Nome">✏️</button>
                 </div>
-
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div>
-                        <div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div>
-                    </div>
+                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div><div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div></div>
                     <span style="font-size: 0.85rem; color: var(--text-muted);" title="Data fissa non modificabile">🔒</span>
                 </div>
-
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
-                    <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div>
-                        <div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div>
-                    </div>
+                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div><div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div></div>
                     <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="openOnboarding()" title="Modifica Anno">✏️</button>
                 </div>
-
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 12px;">
-                    <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div>
-                        <div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div>
-                    </div>
+                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div><div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div></div>
                     <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openOnboarding()" title="Modifica Materie">✏️</button>
                 </div>
             </div>
@@ -495,51 +476,29 @@
             <div class="panel" style="gap: 12px;">
                 <h3 style="font-size: 1.05rem; color: var(--accent);">🏆 Traguardi & Costanza</h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-                    <div id="badgeFirstStep" style="background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; font-size: 0.85rem;">
-                        🚀 <strong>Primo Avvio</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Account StudyAI attivato!</span>
-                    </div>
-                    <div id="badgeStreak" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">
-                        🔥 <strong>Costanza (3 giorni)</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Studia per 3 giorni di fila</span>
-                    </div>
-                    <div id="badgeFirstVote" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">
-                        🎓 <strong>Primo Voto</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Completa il tuo 1° schema o quiz</span>
-                    </div>
+                    <div id="badgeFirstStep" style="background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; font-size: 0.85rem;">🚀 <strong>Primo Avvio</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Account StudyAI attivato!</span></div>
+                    <div id="badgeStreak" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🔥 <strong>Costanza (3 giorni)</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Studia per 3 giorni di fila</span></div>
+                    <div id="badgeFirstVote" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🎓 <strong>Primo Voto</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Completa il tuo 1° schema o quiz</span></div>
                 </div>
             </div>
-        </div>
         </div>
 
         <div class="workspace" id="studyView">
             <div class="panel">
-                <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
-                <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
+                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblNotes">1. APPUNTI O ARGOMENTO</p>
+                <textarea id="studyNotes" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn" id="btnDoSchema" onclick="runAction('schema')">📌 Spiegazione + Schema</button>
-                    <button class="btn" id="btnDoSummary" onclick="runAction('riassunto')">📝 Riassunto</button>
-                    <button class="btn btn-secondary" id="btnDoQuiz" onclick="runAction('quiz')">🎯 Quiz Verifica</button>
+                    <button class="btn" onclick="runAI('schema')" id="btnActionSchema">📌 Spiegazione + Schema</button>
+                    <button class="btn btn-secondary" onclick="runAI('riassunto')" id="btnActionSummary">📝 Riassunto</button>
+                    <button class="btn btn-secondary" onclick="runAI('quiz')" id="btnActionQuiz">🎯 Quiz Verifica</button>
                 </div>
             </div>
             <div class="panel">
-                <h3 style="font-size: 0.85rem; color: var(--text-muted);">2. RISPOSTA DEL TUTOR IA</h3>
-                <div class="output-box" id="aiOutput">Seleziona un pulsante a sinistra per iniziare!</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblAiOut">2. RISPOSTA DEL TUTOR AI</p>
+                <div class="output-box" id="aiOutput">Seleziona una materia a sinistra per iniziare!</div>
             </div>
         </div>
-    </div>  
-            <div class="panel">
-                <h3 style="font-size: 0.85rem; color: var(--text-muted);">1. APPUNTI O ARGOMENTO</h3>
-                <textarea id="notesInput" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn" id="btnDoSchema" onclick="runAction('schema')">📌 Spiegazione + Schema</button>
-                    <button class="btn" id="btnDoSummary" onclick="runAction('riassunto')">📝 Riassunto</button>
-                    <button class="btn btn-secondary" id="btnDoQuiz" onclick="runAction('quiz')">🎯 Quiz Verifica</button>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h3 style="font-size: 0.85rem; color: var(--text-muted);">2. RISPOSTA DEL TUTOR IA</h3>
-                <div class="output-box" id="aiOutput">Seleziona un pulsante a sinistra per iniziare!</div>
-            </div>
-        </div>
+    </div>
    <script>
         var currentLang = 'it';
         var selectedDevice = 'pc';
