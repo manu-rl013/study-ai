@@ -671,43 +671,7 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
 
         function openOnboarding() { document.getElementById('onboardingModal').style.display = 'flex'; }
 
-     function showHome() {
-    document.getElementById('homeView').style.display = 'flex';
-    document.getElementById('profileView').style.display = 'none';
-    const sv = document.getElementById('studyView');
-    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
-    document.getElementById('btnHome').classList.add('active');
-    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('pageTitle').textContent = '🏠 Benvenuto su StudyAI';
-    currentSubject = '';
-}
-
-function showProfile() {
-    document.getElementById('homeView').style.display = 'none';
-    document.getElementById('profileView').style.display = 'flex';
-    const sv = document.getElementById('studyView');
-    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
-    document.getElementById('btnHome').classList.remove('active');
-    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('pageTitle').textContent = '👤 Il tuo Account & Statistiche';
-    if (typeof updateProfileUI === 'function') updateProfileUI();
-}
-
-function openSubject(btn, subjectName) {
-    currentSubject = subjectName;
-    document.getElementById('homeView').style.display = 'none';
-    document.getElementById('profileView').style.display = 'none';
-    const sv = document.getElementById('studyView');
-    if (sv) { sv.style.display = 'grid'; sv.classList.add('active'); }
-    document.getElementById('btnHome').classList.remove('active');
-    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    document.getElementById('pageTitle').textContent = subjectName;
-    const nb = document.getElementById('studyNotes');
-    if (nb) nb.value = localStorage.getItem('studyai_' + subjectName) || '';
-    document.getElementById('aiOutput').textContent = 'Pronto! Scrivi gli appunti o l\'argomento a sinistra e premi un pulsante.';
-}
-
+ 
         function goToFirstSubject() {
             var firstBtn = document.querySelector('#sidebarSubjects .subject-btn');
             if (firstBtn) firstBtn.click();
@@ -797,95 +761,6 @@ if (notesBox) {
     updateProfileUI();
 }
 
-function updateProfileUI() {
-    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
-    const created = localStorage.getItem('studyai_created') || '20 Dicembre 2026';
-    const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
-    const actionsCount = parseInt(localStorage.getItem('studyai_actions') || '0', 10);
-    const score = localStorage.getItem('studyai_score');
-    const avatar = localStorage.getItem('studyai_avatar');
-
-    ['sidebarUserName', 'profileTitleName', 'profRowName', 'userBadge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = name;
-    });
-    const nameInp = document.getElementById('userNameInput');
-    if (nameInp) nameInp.value = name;
-
-    const createdEl = document.getElementById('profRowCreated');
-    if (createdEl) createdEl.textContent = created;
-
-    const streakTxt = `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'}`;
-    if (document.getElementById('streakBadge')) document.getElementById('streakBadge').textContent = streakTxt;
-    if (document.getElementById('profileBigStreak')) document.getElementById('profileBigStreak').textContent = streakTxt + ' di fila';
-
-    const scoreSide = document.getElementById('profileScoreText');
-    const scoreBig = document.getElementById('profileBigScore');
-    const scoreBar = document.getElementById('profileScoreBar');
-    if (actionsCount === 0 || !score) {
-        if (scoreSide) { scoreSide.textContent = 'N.C.'; scoreSide.style.color = 'var(--text-muted)'; }
-        if (scoreBig) scoreBig.textContent = 'N.C. (Non Classificato)';
-        if (scoreBar) scoreBar.style.width = '0%';
-    } else {
-        if (scoreSide) { scoreSide.textContent = `${score} / 10`; scoreSide.style.color = '#10b981'; }
-        if (scoreBig) scoreBig.textContent = `${score} / 10`;
-        if (scoreBar) scoreBar.style.width = `${Math.min(100, parseFloat(score) * 10)}%`;
-        const bVote = document.getElementById('badgeFirstVote');
-        if (bVote) { bVote.style.opacity = '1'; bVote.style.borderColor = 'var(--accent)'; }
-    }
-
-    if (streak >= 3 && document.getElementById('badgeStreak')) {
-        document.getElementById('badgeStreak').style.opacity = '1';
-        document.getElementById('badgeStreak').style.borderColor = '#f97316';
-    }
-
-    const yearSel = document.getElementById('schoolYear');
-    const trackSel = document.getElementById('schoolTrack');
-    if (yearSel && document.getElementById('profRowYear')) {
-        let yText = yearSel.options[yearSel.selectedIndex]?.text || '';
-        if (yearSel.value.startsWith('s') && trackSel) yText += ' • ' + trackSel.options[trackSel.selectedIndex]?.text;
-        document.getElementById('profRowYear').textContent = yText;
-    }
-
-    const subjBtns = Array.from(document.querySelectorAll('#sidebarSubjects .subject-btn')).map(b => b.textContent.trim());
-    if (document.getElementById('profRowSubjects')) {
-        document.getElementById('profRowSubjects').textContent = subjBtns.length ? subjBtns.join(', ') : 'Nessuna materia selezionata';
-    }
-
-    if (avatar) {
-        ['sidebarAvatarImg', 'profileBigImg'].forEach(id => {
-            const img = document.getElementById(id);
-            if (img) { img.src = avatar; img.style.display = 'block'; }
-        });
-        ['sidebarAvatarEmoji', 'profileBigEmoji'].forEach(id => {
-            const em = document.getElementById(id);
-            if (em) em.style.display = 'none';
-        });
-    }
-}
-
-function handleAvatarUpload(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const max = 220;
-            const scale = Math.min(max / img.width, max / img.height, 1);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-            localStorage.setItem('studyai_avatar', dataUrl);
-            updateProfileUI();
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
 function editProfileName() {
     const current = localStorage.getItem('studyai_username') || 'manu-rl013';
     const next = prompt('Inserisci il tuo nuovo nome studente:', current);
@@ -909,57 +784,6 @@ function toggleInlineName() {
     } else {
         saveInlineName();
     }
-}
-
-function saveInlineName() {
-    const txt = document.getElementById('profRowName');
-    const inp = document.getElementById('inlineNameInput');
-    const val = inp.value.trim();
-    if (val) localStorage.setItem('studyai_username', val);
-    inp.style.display = 'none';
-    txt.style.display = 'block';
-    updateProfileUI();
-}
-
-function toggleInlineBox(id) {
-    const box = document.getElementById(id);
-    if (!box) return;
-    const isHidden = box.style.display === 'none';
-    box.style.display = isHidden ? 'flex' : 'none';
-    if (id === 'inlineYearBox' && isHidden) {
-        const mainYear = document.getElementById('schoolYear');
-        const mainTrack = document.getElementById('schoolTrack');
-        const inYear = document.getElementById('inlineYearSelect');
-        const inTrack = document.getElementById('inlineTrackSelect');
-        if (mainYear && inYear) inYear.value = mainYear.value;
-        if (mainTrack && inTrack) {
-            inTrack.value = mainTrack.value;
-            inTrack.style.display = mainYear.value.startsWith('s') ? 'block' : 'none';
-        }
-    }
-}
-
-function syncInlineYear(val) {
-    const mainYear = document.getElementById('schoolYear');
-    const inTrack = document.getElementById('inlineTrackSelect');
-    if (mainYear) {
-        mainYear.value = val;
-        if (typeof handleYearChange === 'function') handleYearChange();
-    }
-    if (inTrack) inTrack.style.display = val.startsWith('s') ? 'block' : 'none';
-    localStorage.setItem('studyai_year', val);
-    updateProfileUI();
-}
-
-function syncInlineTrack(val) {
-    const mainTrack = document.getElementById('schoolTrack');
-    if (mainTrack) {
-        mainTrack.value = val;
-        if (typeof suggestTrackSubjects === 'function') suggestTrackSubjects();
-    }
-    localStorage.setItem('studyai_track', val);
-    saveSidebarSubjectsToStorage();
-    updateProfileUI();
 }
 
 function openInlineSubjects() {
@@ -1048,42 +872,6 @@ const dailyQuotes = [
     '"Ogni pagina che ripassi adesso è un punto in più nel voto di domani."',
     '"Costanza batte talento quando il talento non studia."'
 ];
-
-function initHomeDashboard() {
-    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
-    const banner = document.getElementById('homeWelcomeBanner');
-    if (banner) banner.textContent = `👋 Bentornato su StudyAI, ${name}!`;
-    const qEl = document.getElementById('dailyQuoteText');
-    if (qEl) qEl.textContent = dailyQuotes[new Date().getDate() % dailyQuotes.length];
-    renderExamsList();
-}
-
-function renderExamsList() {
-    const box = document.getElementById('examsList');
-    if (!box) return;
-    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
-    if (saved.length === 0) {
-        box.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">Nessuna verifica segnata. Aggiungine una qui sotto!</span>';
-        return;
-    }
-    box.innerHTML = saved.map((item, idx) => `
-        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);">
-            <span>${item}</span>
-            <button onclick="removeExamReminder(${idx})" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-weight: 800;">✕</button>
-        </div>
-    `).join('');
-}
-
-function addExamReminder() {
-    const inp = document.getElementById('newExamInput');
-    const val = inp?.value.trim();
-    if (!val) return;
-    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
-    saved.push(val);
-    localStorage.setItem('studyai_exams', JSON.stringify(saved));
-    inp.value = '';
-    renderExamsList();
-}
 
 function removeExamReminder(index) {
     const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
@@ -1205,7 +993,405 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof updateProfileUI === 'function') updateProfileUI();
 });
 
+function showHome() {
+    const hv = document.getElementById('homeView');
+    const pv = document.getElementById('profileView');
+    const sv = document.getElementById('studyView');
+    if (hv) hv.style.display = 'flex';
+    if (pv) pv.style.display = 'none';
+    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
+    document.getElementById('btnHome')?.classList.add('active');
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = '🏠 Benvenuto su StudyAI';
+    currentSubject = '';
+}
 
-    </script>
+function showProfile() {
+    const hv = document.getElementById('homeView');
+    const pv = document.getElementById('profileView');
+    const sv = document.getElementById('studyView');
+    if (hv) hv.style.display = 'none';
+    if (pv) pv.style.display = 'flex';
+    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
+    document.getElementById('btnHome')?.classList.remove('active');
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = '👤 Il tuo Account & Statistiche';
+    updateProfileUI();
+}
+
+function openSubject(btn, subjectName) {
+    currentSubject = subjectName;
+    const hv = document.getElementById('homeView');
+    const pv = document.getElementById('profileView');
+    const sv = document.getElementById('studyView');
+    if (hv) hv.style.display = 'none';
+    if (pv) pv.style.display = 'none';
+    if (sv) { sv.style.display = 'grid'; sv.classList.add('active'); }
+    document.getElementById('btnHome')?.classList.remove('active');
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = subjectName;
+    const nb = document.getElementById('studyNotes');
+    if (nb) nb.value = localStorage.getItem('studyai_' + subjectName) || '';
+    const out = document.getElementById('aiOutput');
+    if (out) out.textContent = 'Pronto! Scrivi gli appunti o l\'argomento a sinistra e premi un pulsante.';
+}
+
+function updateProfileUI() {
+    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
+    const created = localStorage.getItem('studyai_created') || '20 Dicembre 2026';
+    const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
+    const actionsCount = parseInt(localStorage.getItem('studyai_actions') || '0', 10);
+    const score = localStorage.getItem('studyai_score');
+    const avatar = localStorage.getItem('studyai_avatar');
+
+    ['sidebarUserName', 'profileTitleName', 'profRowName', 'userBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = name;
+    });
+    if (document.getElementById('profRowCreated')) document.getElementById('profRowCreated').textContent = created;
+
+    const streakTxt = `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'}`;
+    if (document.getElementById('streakBadge')) document.getElementById('streakBadge').textContent = streakTxt;
+    if (document.getElementById('profileBigStreak')) document.getElementById('profileBigStreak').textContent = streakTxt + ' di fila';
+
+    const scoreSide = document.getElementById('profileScoreText');
+    const scoreBig = document.getElementById('profileBigScore');
+    const scoreBar = document.getElementById('profileScoreBar');
+    if (actionsCount === 0 || !score) {
+        if (scoreSide) { scoreSide.textContent = 'N.C.'; scoreSide.style.color = 'var(--text-muted)'; }
+        if (scoreBig) scoreBig.textContent = 'N.C. (Non Classificato)';
+        if (scoreBar) scoreBar.style.width = '0%';
+    } else {
+        if (scoreSide) { scoreSide.textContent = `${score} / 10`; scoreSide.style.color = '#10b981'; }
+        if (scoreBig) scoreBig.textContent = `${score} / 10`;
+        if (scoreBar) scoreBar.style.width = `${Math.min(100, parseFloat(score) * 10)}%`;
+        const bVote = document.getElementById('badgeFirstVote');
+        if (bVote) { bVote.style.opacity = '1'; bVote.style.borderColor = 'var(--accent)'; }
+    }
+
+    if (streak >= 3 && document.getElementById('badgeStreak')) {
+        document.getElementById('badgeStreak').style.opacity = '1';
+        document.getElementById('badgeStreak').style.borderColor = '#f97316';
+    }
+
+    const yearSel = document.getElementById('schoolYear');
+    const trackSel = document.getElementById('schoolTrack');
+    if (yearSel && document.getElementById('profRowYear')) {
+        let yText = yearSel.options[yearSel.selectedIndex]?.text || '';
+        if (yearSel.value.startsWith('s') && trackSel) yText += ' • ' + trackSel.options[trackSel.selectedIndex]?.text;
+        document.getElementById('profRowYear').textContent = yText;
+    }
+
+    if (document.getElementById('profRowSubjects')) {
+        document.getElementById('profRowSubjects').textContent = selectedSubjects.length ? selectedSubjects.join(', ') : 'Nessuna materia';
+    }
+
+    if (avatar) {
+        ['sidebarAvatarImg', 'profileBigImg'].forEach(id => {
+            const img = document.getElementById(id);
+            if (img) { img.src = avatar; img.style.display = 'block'; }
+        });
+        ['sidebarAvatarEmoji', 'profileBigEmoji'].forEach(id => {
+            const em = document.getElementById(id);
+            if (em) em.style.display = 'none';
+        });
+    }
+}
+
+function handleAvatarUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const max = 220;
+            const scale = Math.min(max / img.width, max / img.height, 1);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            localStorage.setItem('studyai_avatar', canvas.toDataURL('image/jpeg', 0.8));
+            updateProfileUI();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+function toggleInlineName() {
+    const txt = document.getElementById('profRowName');
+    const inp = document.getElementById('inlineNameInput');
+    if (!txt || !inp) return;
+    if (inp.style.display === 'none') {
+        inp.value = txt.textContent;
+        txt.style.display = 'none';
+        inp.style.display = 'block';
+        inp.focus();
+    } else {
+        saveInlineName();
+    }
+}
+
+function saveInlineName() {
+    const txt = document.getElementById('profRowName');
+    const inp = document.getElementById('inlineNameInput');
+    if (!txt || !inp) return;
+    if (inp.value.trim()) localStorage.setItem('studyai_username', inp.value.trim());
+    inp.style.display = 'none';
+    txt.style.display = 'block';
+    updateProfileUI();
+    initHomeDashboard();
+}
+
+function toggleInlineBox(id) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? 'flex' : 'none';
+    if (id === 'inlineYearBox' && isHidden) {
+        const mainYear = document.getElementById('schoolYear');
+        const mainTrack = document.getElementById('schoolTrack');
+        if (mainYear) document.getElementById('inlineYearSelect').value = mainYear.value;
+        if (mainTrack) {
+            document.getElementById('inlineTrackSelect').value = mainTrack.value;
+            document.getElementById('inlineTrackSelect').style.display = mainYear.value.startsWith('s') ? 'block' : 'none';
+        }
+    }
+}
+
+function syncInlineYear(val) {
+    const mainYear = document.getElementById('schoolYear');
+    if (mainYear) { mainYear.value = val; handleYearChange(); }
+    const inTrack = document.getElementById('inlineTrackSelect');
+    if (inTrack) inTrack.style.display = val.startsWith('s') ? 'block' : 'none';
+    updateProfileUI();
+}
+
+function syncInlineTrack(val) {
+    const mainTrack = document.getElementById('schoolTrack');
+    if (mainTrack) { mainTrack.value = val; suggestTrackSubjects(); }
+    updateProfileUI();
+}
+
+function openInlineSubjects() {
+    toggleInlineBox('inlineSubjectsBox');
+    const container = document.getElementById('inlineSubjectsChips');
+    if (!container) return;
+    container.innerHTML = '';
+    allSubjects.forEach(sub => {
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn' + (selectedSubjects.includes(sub) ? ' selected' : '');
+        btn.style.padding = '6px 10px';
+        btn.style.fontSize = '0.78rem';
+        btn.textContent = sub;
+        btn.onclick = () => { toggleSubjectChip(sub); openInlineSubjects(); toggleInlineBox('inlineSubjectsBox'); };
+        container.appendChild(btn);
+    });
+}
+
+function initHomeDashboard() {
+    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
+    const banner = document.getElementById('homeWelcomeBanner');
+    if (banner) banner.textContent = `👋 Bentornato su StudyAI, ${name}!`;
+    const qEl = document.getElementById('dailyQuoteText');
+    if (qEl) qEl.textContent = dailyQuotes[new Date().getDate() % dailyQuotes.length];
+    renderExamsList();
+}
+
+function renderExamsList() {
+    const box = document.getElementById('examsList');
+    if (!box) return;
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    if (saved.length === 0) {
+        box.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">Nessuna verifica segnata. Aggiungine una qui sotto!</span>';
+        return;
+    }
+    box.innerHTML = saved.map((item, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-input);padding:6px 10px;border-radius:8px;border:1px solid var(--border);"><span>${item}</span><button onclick="removeExamReminder(${idx})" style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-weight:800;">✕</button></div>`).join('');
+}
+
+function addExamReminder() {
+    const inp = document.getElementById('newExamInput');
+    const val = inp?.value.trim();
+    if (!val) return;
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    saved.push(val);
+    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    inp.value = '';
+    renderExamsList();
+}
+
+function removeExamReminder(index) {
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    saved.splice(index, 1);
+    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    renderExamsList();
+}
+
+function updateTimerText() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    const el = document.getElementById('focusTimerDisplay');
+    if (el) el.textContent = `${m}:${s}`;
+}
+
+function startFocusTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+        if (timerSeconds > 0) { timerSeconds--; updateTimerText(); }
+        else { pauseFocusTimer(); alert('🎉 Sessione completata! Ottimo lavoro Bro!'); }
+    }, 1000);
+}
+
+function pauseFocusTimer() { clearInterval(timerInterval); timerInterval = null; }
+function resetFocusTimer() { pauseFocusTimer(); timerSeconds = customMinutes * 60; updateTimerText(); }
+
+function toggleTimerEdit() {
+    const disp = document.getElementById('focusTimerDisplay');
+    const inp = document.getElementById('inlineTimerInput');
+    if (!disp || !inp) return;
+    if (inp.style.display === 'none') {
+        pauseFocusTimer();
+        inp.value = customMinutes;
+        disp.style.display = 'none';
+        inp.style.display = 'inline-block';
+        inp.focus();
+    } else {
+        saveTimerMinutes();
+    }
+}
+
+function saveTimerMinutes() {
+    const disp = document.getElementById('focusTimerDisplay');
+    const inp = document.getElementById('inlineTimerInput');
+    const mins = parseInt(inp.value, 10);
+    if (mins && mins >= 1 && mins <= 180) { customMinutes = mins; timerSeconds = customMinutes * 60; updateTimerText(); }
+    inp.style.display = 'none';
+    disp.style.display = 'block';
+}
+
+function expandHomeCard(cardId) {
+    const allCards = ['cardBoxExams', 'cardBoxRank', 'cardBoxTimer', 'cardBoxExtra'];
+    const grid = document.getElementById('homeCardsGrid');
+    if (!grid) return;
+    if (expandedCardId === cardId) {
+        expandedCardId = null;
+        grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        allCards.forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'flex'; el.style.minHeight = '205px'; } });
+    } else {
+        expandedCardId = cardId;
+        grid.style.gridTemplateColumns = '1fr';
+        allCards.forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = (id === cardId) ? 'flex' : 'none'; if (id === cardId) el.style.minHeight = '420px'; } });
+    }
+}
+
+function saveGeminiKey() {
+    const val = document.getElementById('geminiKeyInput')?.value.trim();
+    if (!val) return;
+    localStorage.setItem('studyai_gemini_key', val);
+    updateApiStatusBadge();
+    alert('✅ Chiave Gemini salvata!');
+}
+
+function updateApiStatusBadge() {
+    const key = localStorage.getItem('studyai_gemini_key');
+    const badge = document.getElementById('apiStatusBadge');
+    const inp = document.getElementById('geminiKeyInput');
+    if (key) {
+        if (badge) { badge.textContent = '🟢 Attiva'; badge.style.color = '#10b981'; }
+        if (inp) inp.value = key;
+    }
+}
+
+async function runAI(mode) {
+    const output = document.getElementById('aiOutput');
+    const notes = document.getElementById('studyNotes')?.value.trim();
+    const apiKey = localStorage.getItem('studyai_gemini_key');
+    if (!apiKey) { output.innerHTML = '⚠️ <strong>Chiave API mancante!</strong> Vai nel tuo <strong>Profilo</strong> e incolla la chiave gratuita di Google AI Studio.'; return; }
+    if (!notes) { output.textContent = '✍️ Scrivi prima l\'argomento o incolla il testo del libro a sinistra!'; return; }
+
+    const subj = currentSubject || 'Studio generale';
+    const yearEl = document.getElementById('schoolYear');
+    const schoolLevel = yearEl ? yearEl.options[yearEl.selectedIndex].text : 'Scuola';
+    let taskPrompt = mode === 'schema'
+        ? 'Fai una SPIEGAZIONE CHIARA e poi crea uno SCHEMA VISIVO strutturato con punti elenco e parole chiave per un\'interrogazione.'
+        : mode === 'riassunto'
+        ? 'Crea un RIASSUNTO EFFICACE, chiaro e organizzato per paragrafi brevi da ripetere ad alta voce.'
+        : 'Crea una SIMULAZIONE DI VERIFICA con 5 domande miste (3 a risposta multipla A/B/C/D e 2 aperte) con le SOLUZIONI solo alla fine.';
+
+    output.textContent = '⏳ StudyAI sta elaborando con Gemini...';
+    try {
+        const res = await fetch(`https://googleapis.com/v1beta/models/gemini-pro:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Sei StudyAI, tutor scolastico.\nMateria: ${subj}\nLivello: ${schoolLevel}\nCompito: ${taskPrompt}\n\nTesto:\n${notes}` }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Errore API');
+        output.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta.';
+        const prevActions = parseInt(localStorage.getItem('studyai_actions') || '0', 10) + 1;
+        localStorage.setItem('studyai_actions', prevActions);
+        const curScore = parseFloat(localStorage.getItem('studyai_score') || '6.0');
+        localStorage.setItem('studyai_score', Math.min(10, (prevActions === 1 ? 6.5 : curScore + 0.3)).toFixed(1));
+        updateProfileUI();
+    } catch (err) {
+        output.textContent = '❌ Errore: ' + err.message;
+    }
+}
+
+function openTutorialAlert() { tutStep = 0; document.getElementById('tutorialModal').style.display = 'flex'; }
+function closeTutorial() { document.getElementById('tutorialModal').style.display = 'none'; }
+function nextTutorialStep() {
+    tutStep++;
+    const titles = ['Step 1 di 3: Scegli la Materia 📚', 'Step 2 di 3: Scrivi gli Appunti ✍️', 'Step 3 di 3: Genera Schema o Quiz 🚀'];
+    const descs = ['Clicca una materia nella barra a sinistra.', 'Incolla il testo del libro o scrivi l\'argomento.', 'Premi un pulsante e studia con StudyAI!'];
+    if (tutStep >= 3) { closeTutorial(); return; }
+    document.getElementById('tutStepTitle').textContent = titles[tutStep];
+    document.getElementById('tutStepDesc').textContent = descs[tutStep];
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('studyai_theme') === 'light') document.body.classList.add('light-theme');
+    if (localStorage.getItem('studyai_device') === 'mobile') document.body.classList.add('mobile-mode');
+    if (localStorage.getItem('studyai_onboarded') === 'true' || localStorage.getItem('studyai_username') || localStorage.getItem('studyai_gemini_key')) {
+        localStorage.setItem('studyai_onboarded', 'true');
+        const ob = document.getElementById('onboardingModal');
+        if (ob) ob.style.display = 'none';
+    }
+    const today = new Date().toDateString();
+    const lastDay = localStorage.getItem('studyai_last_visit');
+    let streak = parseInt(localStorage.getItem('studyai_streak') || '0', 10);
+    if (lastDay !== today) {
+        streak = (lastDay === new Date(Date.now() - 86400000).toDateString()) ? streak + 1 : 1;
+        localStorage.setItem('studyai_streak', streak);
+        localStorage.setItem('studyai_last_visit', today);
+    }
+    const notesBox = document.getElementById('studyNotes');
+    if (notesBox) notesBox.addEventListener('input', () => { if (currentSubject) localStorage.setItem('studyai_' + currentSubject, notesBox.value); });
+    filterSubjects();
+    function renderSidebarSubjects() {
+    const list = document.getElementById('sidebarSubjects');
+    if (!list) return;
+    list.innerHTML = '';
+    const subs = (typeof selectedSubjects !== 'undefined' && Array.isArray(selectedSubjects))
+        ? selectedSubjects
+        : ['📚 Italiano', '🏛️ Storia', '🌍 Geografia', '📐 Matematica', '🔬 Scienze', '🇬🇧 Inglese', '💻 Informatica'];
+    subs.forEach(sub => {
+        const b = document.createElement('button');
+        b.className = 'subject-btn' + (currentSubject === sub ? ' active' : '');
+        b.textContent = sub;
+        b.onclick = () => openSubject(b, sub);
+        list.appendChild(b);
+    });
+}
+    renderSidebarSubjects();
+    updateProfileUI();
+    initHomeDashboard();
+    updateApiStatusBadge();
+});
+</script>
 </body>
 </html>
