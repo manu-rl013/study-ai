@@ -405,23 +405,25 @@
                 <p id="dailyQuoteText" style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">"Un'ora di studio fatta bene oggi vale tre ore di panico domani."</p>
             </div>
 
-            <div id="homeCardsGrid" class="animate-up delay-3" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; width: 100%; margin-top: 6px;">
+            <div id="homeCardsGrid" class="animate-up delay-3" style="display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 34px; row-gap: 44px; width: 100%; margin-top: 12px;">
                 
-                <div id="cardBoxExams" class="panel" style="min-height: 205px; justify-content: space-between; text-align: left; position: relative; transition: 0.25s;">
+                <div id="cardBoxExams" class="panel" style="min-height: 220px; justify-content: space-between; text-align: left; position: relative; transition: 0.25s;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span onclick="expandHomeCard('cardBoxExams')" style="cursor: pointer; font-size: 0.85rem; font-weight: 800; color: #ef4444; letter-spacing: 0.8px; text-transform: uppercase;">🔴 PROGRAMMA VERIFICHE & INTERROGAZIONI</span>
                             <button onclick="expandHomeCard('cardBoxExams')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
                         </div>
-                        <div id="examsList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.88rem;"></div>
+                        <div id="urgentExamAlert" style="display: none; margin-top: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem;"></div>
+                        <div id="examsList" style="display: flex; flex-direction: column; gap: 7px; margin-top: 10px; font-size: 0.86rem; max-height: 150px; overflow-y: auto;"></div>
                     </div>
-                    <div style="display: flex; gap: 6px; margin-top: 10px;">
-                        <input type="text" id="newExamInput" class="search-input" placeholder="Es. Storia - Domani" style="padding: 8px 10px; font-size: 0.82rem;" onkeydown="if(event.key==='Enter') addExamReminder()">
+                    <div style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap;">
+                        <input type="text" id="newExamInput" class="search-input" placeholder="Es. Storia..." style="flex: 1; min-width: 110px; padding: 8px 10px; font-size: 0.82rem;" onkeydown="if(event.key==='Enter') addExamReminder()">
+                        <input type="date" id="newExamDate" class="search-input" style="width: auto; padding: 7px 8px; font-size: 0.8rem;">
                         <button class="btn" style="padding: 8px 12px; font-size: 0.82rem;" onclick="addExamReminder()">+</button>
                     </div>
                 </div>
 
-                <div id="cardBoxRank" class="panel" style="min-height: 205px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
+                <div id="cardBoxRank" class="panel" style="min-height: 220px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                         <button onclick="expandHomeCard('cardBoxRank')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
                         <div onclick="expandHomeCard('cardBoxRank')" style="cursor: pointer; font-size: 1.55rem; font-weight: 800; color: var(--accent); letter-spacing: 1px;">🏆 RANK</div>
@@ -432,7 +434,7 @@
                     </div>
                 </div>
 
-                <div id="cardBoxTimer" class="panel" style="min-height: 205px; justify-content: space-between; text-align: left; transition: 0.25s;">
+                <div id="cardBoxTimer" class="panel" style="min-height: 220px; justify-content: space-between; text-align: left; transition: 0.25s;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span onclick="expandHomeCard('cardBoxTimer')" style="cursor: pointer; font-size: 0.85rem; font-weight: 800; color: #10b981; letter-spacing: 0.8px; text-transform: uppercase;">⏱️ TIMER DI STUDIO</span>
@@ -451,7 +453,7 @@
                     </div>
                 </div>
 
-                <div id="cardBoxExtra" class="panel" style="min-height: 205px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
+                <div id="cardBoxExtra" class="panel" style="min-height: 220px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                         <button onclick="expandHomeCard('cardBoxExtra')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
                         <div onclick="expandHomeCard('cardBoxExtra')" style="cursor: pointer; font-size: 1.45rem; font-weight: 800; color: var(--text-muted); letter-spacing: 1px;">✨ EXTRA</div>
@@ -1291,30 +1293,94 @@ function initHomeDashboard() {
 
 function renderExamsList() {
     const box = document.getElementById('examsList');
+    const alertBox = document.getElementById('urgentExamAlert');
     if (!box) return;
-    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    let saved = JSON.parse(localStorage.getItem('studyai_exams_v2') || '[]');
     if (saved.length === 0) {
         box.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">Nessuna verifica segnata. Aggiungine una qui sotto!</span>';
+        if (alertBox) alertBox.style.display = 'none';
         return;
     }
-    box.innerHTML = saved.map((item, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-input);padding:6px 10px;border-radius:8px;border:1px solid var(--border);"><span>${item}</span><button onclick="removeExamReminder(${idx})" style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-weight:800;">✕</button></div>`).join('');
+
+    saved.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return new Date(a.date) - new Date(b.date);
+    });
+    localStorage.setItem('studyai_exams_v2', JSON.stringify(saved));
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let urgentCount = 0;
+
+    box.innerHTML = saved.map((item, idx) => {
+        let diffDays = null;
+        let dateLabel = '';
+        if (item.date) {
+            const target = new Date(item.date + 'T00:00:00');
+            diffDays = Math.round((target - today) / 86400000);
+            if (diffDays < 0) dateLabel = 'Passata';
+            else if (diffDays === 0) dateLabel = 'OGGI 🔥';
+            else if (diffDays === 1) dateLabel = 'DOMANI ⚡';
+            else dateLabel = target.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' }) + ` (-${diffDays}g)`;
+        }
+
+        const isUrgent = !item.done && diffDays !== null && diffDays >= 0 && diffDays <= 2;
+        if (isUrgent) urgentCount++;
+
+        const glowStyle = isUrgent
+            ? 'border: 1px solid #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12);'
+            : 'border: 1px solid var(--border); background: var(--bg-input);';
+        const textStyle = item.done ? 'text-decoration: line-through; opacity: 0.55;' : '';
+
+        return `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 9px; ${glowStyle}">
+            <div onclick="toggleExamDone(${idx})" style="cursor: pointer; flex: 1; display: flex; align-items: center; gap: 8px; ${textStyle}" title="Clicca per barrare come completato">
+                <span>${item.done ? '✅' : '⬜'}</span>
+                <span>${item.text}</span>
+                ${dateLabel ? `<span style="font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; background: ${isUrgent ? '#ef4444' : 'var(--bg-card)'}; color: ${isUrgent ? '#fff' : 'var(--text-muted)'};">${dateLabel}</span>` : ''}
+            </div>
+            <button onclick="removeExamReminder(${idx})" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-weight: 800; padding-left: 8px;">✕</button>
+        </div>`;
+    }).join('');
+
+    if (alertBox) {
+        if (urgentCount > 0) {
+            alertBox.style.display = 'block';
+            alertBox.textContent = `🔔 Hai ${urgentCount} verific${urgentCount === 1 ? 'a' : 'he'} imminente!`;
+        } else {
+            alertBox.style.display = 'none';
+        }
+    }
 }
 
 function addExamReminder() {
     const inp = document.getElementById('newExamInput');
+    const dateInp = document.getElementById('newExamDate');
     const val = inp?.value.trim();
     if (!val) return;
-    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
-    saved.push(val);
-    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    const saved = JSON.parse(localStorage.getItem('studyai_exams_v2') || '[]');
+    saved.push({ text: val, date: dateInp?.value || '', done: false });
+    localStorage.setItem('studyai_exams_v2', JSON.stringify(saved));
     inp.value = '';
+    if (dateInp) dateInp.value = '';
     renderExamsList();
 }
 
+function toggleExamDone(index) {
+    const saved = JSON.parse(localStorage.getItem('studyai_exams_v2') || '[]');
+    if (saved[index]) {
+        saved[index].done = !saved[index].done;
+        localStorage.setItem('studyai_exams_v2', JSON.stringify(saved));
+        renderExamsList();
+    }
+}
+
 function removeExamReminder(index) {
-    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    const saved = JSON.parse(localStorage.getItem('studyai_exams_v2') || '[]');
     saved.splice(index, 1);
-    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    localStorage.setItem('studyai_exams_v2', JSON.stringify(saved));
     renderExamsList();
 }
 
