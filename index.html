@@ -262,6 +262,7 @@
     <div class="modal-overlay" id="onboardingModal">
         <div class="modal-box">
             <h2 class="animate-up delay-1" id="obTitle">⚡ Configura la tua StudyAI</h2>
+            
 
             <div class="form-group animate-up delay-2">
                 <label id="lblLang">1. Lingua / Language:</label>
@@ -330,13 +331,13 @@
 <div class="sidebar">
         <div class="logo">⚡ StudyAI v0.3</div>
         <div class="dev-tag">by manu-rl013</div>
-
-        <div onclick="showProfile()" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+<div onclick="showProfile()" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 1.25rem;">🧑‍💻</span>
+                    <img id="sidebarAvatarImg" src="" style="display:none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent);">
+                    <span id="sidebarAvatarEmoji" style="font-size: 1.25rem;">🧑‍💻</span>
                     <div>
-                        <div style="font-weight: 800; color: var(--text-main);">manu-rl013</div>
+                        <div id="sidebarUserName" style="font-weight: 800; color: var(--text-main);">manu-rl013</div>
                         <div id="profileSinceText" style="font-size: 0.72rem; color: var(--text-muted);">Dal 20 dic</div>
                     </div>
                 </div>
@@ -344,10 +345,12 @@
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
                 <span style="color: var(--text-muted);">Voto Percorso:</span>
-                <span id="profileScoreText" style="color: #10b981; font-weight: 800;">5.0 / 10</span>
+                <span id="profileScoreText" style="color: var(--text-muted); font-weight: 800;">N.C.</span>
             </div>
             <div style="width: 100%; height: 6px; background: var(--bg-dark); border-radius: 6px; overflow: hidden;">
-                <div id="profileScoreBar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
+                <div id="profileScoreBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
+            </div>
+        </div>
             </div>
         </div>
 
@@ -361,6 +364,7 @@
         <div class="header animate-up delay-1">
             <h1 id="pageTitle">🏠 Benvenuto su StudyAI</h1>
             <div class="top-controls">
+                <span id="streakBadge" title="Giorni consecutivi di studio" style="font-size: 0.85rem; color: #f97316; background: rgba(249, 115, 22, 0.14); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(249, 115, 22, 0.4); font-weight: 800;">🔥 1 giorno</span>
                 <span id="userBadge" style="font-size: 0.82rem; color: var(--accent); background: var(--bg-card); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);">manu-rl013</span>
                 <button class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.85rem;" onclick="toggleThemeQuick()" id="quickThemeBtn">☀️/🌑</button>
                 <select id="quickLang" onchange="changeLangFromTop(this.value)" style="width: auto; padding: 7px 10px; font-size: 0.85rem;">
@@ -433,39 +437,76 @@
         </div>
 
         <div class="workspace" id="studyView">
-          <div id="profileView" style="display: none; flex-direction: column; gap: 20px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;" class="animate-up delay-1">
-                <div class="panel">
-                    <div style="display: flex; align-items: center; gap: 15px;">
-                        <div style="width: 58px; height: 58px; border-radius: 16px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff;">🧑‍💻</div>
-                        <div>
-                            <h2 style="font-size: 1.3rem; font-weight: 800;">manu-rl013</h2>
-                            <p id="fullProfileSince" style="font-size: 0.85rem; color: var(--text-muted);">Su StudyAI da oggi</p>
-                        </div>
-                    </div>
-                    <div style="background: var(--bg-input); padding: 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
-                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Ultima materia:</span><span id="profileLastSubj" style="color: var(--accent);">Nessuna</span></div>
-                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Materie attive:</span><span id="fullSubjCount">0</span></div>
-                        <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Appunti salvati:</span><span id="fullNotesCount">0</span></div>
-                    </div>
+          <div id="profileView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
+            <div class="panel" style="align-items: center; text-align: center; gap: 12px;">
+                <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
+                <div onclick="document.getElementById('avatarFileInput').click()" title="Tocca per cambiare foto o usare la fotocamera" style="position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--bg-input); border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px var(--accent-glow);">
+                    <img id="profileBigImg" src="" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                    <span id="profileBigEmoji" style="font-size: 3rem;">🧑‍💻</span>
+                    <div style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.7rem; padding: 4px 0;">📷 Cambia</div>
                 </div>
-                <div class="panel" style="justify-content: center;">
-                    <p style="font-size: 0.85rem; color: var(--text-muted);">⭐ VALUTAZIONE PERCORSO (1 - 10)</p>
-                    <div style="display: flex; align-items: baseline; gap: 8px;">
-                        <span id="fullScoreText" style="font-size: 2.5rem; font-weight: 800; color: #10b981;">5.0</span>
-                        <span style="color: var(--text-muted);">/ 10</span>
+                <div>
+                    <h2 id="profileTitleName" style="font-size: 1.45rem; font-weight: 800;">manu-rl013</h2>
+                    <p style="font-size: 0.82rem; color: var(--text-muted);">Tocca il cerchio per caricare un'immagine o usare la fotocamera</p>
+                </div>
+                <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 18px; display: flex; gap: 18px; align-items: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Voto Percorso: <strong id="profileBigScore" style="color: var(--text-main);">N.C. (Non Classificato)</strong></span>
+                    <span style="color: var(--border);">|</span>
+                    <span id="profileBigStreak" style="font-size: 0.85rem; color: #f97316; font-weight: 800;">🔥 1 giorno di fila</span>
+                </div>
+            </div>
+
+            <div class="panel" style="gap: 12px;">
+                <h3 style="font-size: 1.05rem; color: var(--accent);">📋 I tuoi Dati</h3>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div>
+                        <div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div>
                     </div>
-                    <div style="width: 100%; height: 12px; background: var(--bg-input); border-radius: 8px; overflow: hidden;">
-                        <div id="fullScoreBar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); transition: 0.4s;"></div>
+                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="editProfileName()" title="Modifica Nome">✏️</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div>
+                        <div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div>
+                    </div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);" title="Data fissa non modificabile">🔒</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div>
+                        <div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div>
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="openOnboarding()" title="Modifica Anno">✏️</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 12px;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div>
+                        <div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div>
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openOnboarding()" title="Modifica Materie">✏️</button>
+                </div>
+            </div>
+
+            <div class="panel" style="gap: 12px;">
+                <h3 style="font-size: 1.05rem; color: var(--accent);">🏆 Traguardi & Costanza</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                    <div id="badgeFirstStep" style="background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; font-size: 0.85rem;">
+                        🚀 <strong>Primo Avvio</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Account StudyAI attivato!</span>
+                    </div>
+                    <div id="badgeStreak" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">
+                        🔥 <strong>Costanza (3 giorni)</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Studia per 3 giorni di fila</span>
+                    </div>
+                    <div id="badgeFirstVote" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">
+                        🎓 <strong>Primo Voto</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Completa il tuo 1° schema o quiz</span>
                     </div>
                 </div>
             </div>
-            <div class="panel animate-up delay-2">
-                <h3 style="font-size: 0.95rem; color: var(--text-muted);">🕒 STORICO QUIZ, SCHEMI E ATTIVITÀ</h3>
-                <div id="recentActivityList" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;">
-                    <p style="font-size: 0.88rem; color: var(--text-muted);">Nessuna attività ancora: apri una materia e inizia a studiare!</p>
-                </div>
-            </div>
+        </div>
         </div>
 
         <div class="workspace" id="studyView">
@@ -679,23 +720,11 @@
         }
 
         function finishOnboarding() {
-            if (selectedSubjects.size === 0) { alert("Seleziona almeno una materia!"); return; }
-            document.body.classList.toggle('mobile-mode', selectedDevice === 'mobile');
-            var yearSelect = document.getElementById('schoolYear');
-            setText('userBadge', "manu-rl013 • " + yearSelect.options[yearSelect.selectedIndex].text);
-            var sidebar = document.getElementById('sidebarSubjects');
-            sidebar.innerHTML = '';
-            selectedSubjects.forEach(function(subj, index) {
-                var btn = document.createElement('button');
-                btn.className = 'subject-btn animate-up';
-                btn.style.animationDelay = (index * 0.05) + "s";
-                btn.innerText = subj;
-                btn.onclick = function() { openSubject(btn, subj); };
-                sidebar.appendChild(btn);
-            });
-            document.getElementById('onboardingModal').style.display = 'none';
-            applyTranslations();
-            showHome();
+            const nameVal = document.getElementById('userNameInput')?.value.trim();
+if (nameVal) localStorage.setItem('studyai_username', nameVal);
+localStorage.setItem('studyai_onboarded', 'true');
+if (!localStorage.getItem('studyai_created')) localStorage.setItem('studyai_created', '20 Dicembre 2026');
+if (typeof updateProfileUI === 'function') updateProfileUI();
         }
 
         function openOnboarding() { document.getElementById('onboardingModal').style.display = 'flex'; }
@@ -797,6 +826,123 @@
 
         renderSubjectChips();
         updateProfileCard();
+        function initProfileAndStreak() {
+    if (!localStorage.getItem('studyai_created')) localStorage.setItem('studyai_created', '20 Dicembre 2026');
+    if (localStorage.getItem('studyai_onboarded') === 'true') {
+        const modal = document.getElementById('onboardingModal');
+        if (modal) modal.style.display = 'none';
+    }
+    const today = new Date().toDateString();
+    const lastDay = localStorage.getItem('studyai_last_visit');
+    let streak = parseInt(localStorage.getItem('studyai_streak') || '0', 10);
+    if (lastDay !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        streak = (lastDay === yesterday) ? streak + 1 : 1;
+        localStorage.setItem('studyai_streak', streak);
+        localStorage.setItem('studyai_last_visit', today);
+    }
+    updateProfileUI();
+}
+
+function updateProfileUI() {
+    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
+    const created = localStorage.getItem('studyai_created') || '20 Dicembre 2026';
+    const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
+    const actionsCount = parseInt(localStorage.getItem('studyai_actions') || '0', 10);
+    const score = localStorage.getItem('studyai_score');
+    const avatar = localStorage.getItem('studyai_avatar');
+
+    ['sidebarUserName', 'profileTitleName', 'profRowName', 'userBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = name;
+    });
+    const nameInp = document.getElementById('userNameInput');
+    if (nameInp) nameInp.value = name;
+
+    const createdEl = document.getElementById('profRowCreated');
+    if (createdEl) createdEl.textContent = created;
+
+    const streakTxt = `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'}`;
+    if (document.getElementById('streakBadge')) document.getElementById('streakBadge').textContent = streakTxt;
+    if (document.getElementById('profileBigStreak')) document.getElementById('profileBigStreak').textContent = streakTxt + ' di fila';
+
+    const scoreSide = document.getElementById('profileScoreText');
+    const scoreBig = document.getElementById('profileBigScore');
+    const scoreBar = document.getElementById('profileScoreBar');
+    if (actionsCount === 0 || !score) {
+        if (scoreSide) { scoreSide.textContent = 'N.C.'; scoreSide.style.color = 'var(--text-muted)'; }
+        if (scoreBig) scoreBig.textContent = 'N.C. (Non Classificato)';
+        if (scoreBar) scoreBar.style.width = '0%';
+    } else {
+        if (scoreSide) { scoreSide.textContent = `${score} / 10`; scoreSide.style.color = '#10b981'; }
+        if (scoreBig) scoreBig.textContent = `${score} / 10`;
+        if (scoreBar) scoreBar.style.width = `${Math.min(100, parseFloat(score) * 10)}%`;
+        const bVote = document.getElementById('badgeFirstVote');
+        if (bVote) { bVote.style.opacity = '1'; bVote.style.borderColor = 'var(--accent)'; }
+    }
+
+    if (streak >= 3 && document.getElementById('badgeStreak')) {
+        document.getElementById('badgeStreak').style.opacity = '1';
+        document.getElementById('badgeStreak').style.borderColor = '#f97316';
+    }
+
+    const yearSel = document.getElementById('schoolYear');
+    const trackSel = document.getElementById('schoolTrack');
+    if (yearSel && document.getElementById('profRowYear')) {
+        let yText = yearSel.options[yearSel.selectedIndex]?.text || '';
+        if (yearSel.value.startsWith('s') && trackSel) yText += ' • ' + trackSel.options[trackSel.selectedIndex]?.text;
+        document.getElementById('profRowYear').textContent = yText;
+    }
+
+    const subjBtns = Array.from(document.querySelectorAll('#sidebarSubjects .subject-btn')).map(b => b.textContent.trim());
+    if (document.getElementById('profRowSubjects')) {
+        document.getElementById('profRowSubjects').textContent = subjBtns.length ? subjBtns.join(', ') : 'Nessuna materia selezionata';
+    }
+
+    if (avatar) {
+        ['sidebarAvatarImg', 'profileBigImg'].forEach(id => {
+            const img = document.getElementById(id);
+            if (img) { img.src = avatar; img.style.display = 'block'; }
+        });
+        ['sidebarAvatarEmoji', 'profileBigEmoji'].forEach(id => {
+            const em = document.getElementById(id);
+            if (em) em.style.display = 'none';
+        });
+    }
+}
+
+function handleAvatarUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const max = 220;
+            const scale = Math.min(max / img.width, max / img.height, 1);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            localStorage.setItem('studyai_avatar', dataUrl);
+            updateProfileUI();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function editProfileName() {
+    const current = localStorage.getItem('studyai_username') || 'manu-rl013';
+    const next = prompt('Inserisci il tuo nuovo nome studente:', current);
+    if (next && next.trim()) {
+        localStorage.setItem('studyai_username', next.trim());
+        updateProfileUI();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', initProfileAndStreak);
     </script>
 </body>
 </html>
