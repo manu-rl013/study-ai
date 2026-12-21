@@ -393,46 +393,61 @@
             </div>
         </div>
 
-        <div id="homeView">
-            <div class="cards-grid">
-                <div class="feature-card animate-up delay-2" onclick="openTutorialAlert()">
-                    <h3 id="card1Title">1. 🎓 Tutorial</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card1Desc">Guarda come funziona l'app in 3 semplici passaggi.</p>
-                    <div class="video-preview">
-                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
-                        <div class="anim-step"></div>
-                        <div class="anim-step"></div>
-                        <div class="anim-step"></div>
+        <div id="homeView" style="display: flex; flex-direction: column; gap: 18px; max-width: 880px; width: 100%; margin: 0 auto;">
+            <div class="panel animate-up delay-1" style="padding: 24px 28px; background: linear-gradient(135deg, var(--bg-card), rgba(99, 102, 241, 0.14)); border-color: var(--accent); flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 id="homeWelcomeBanner" style="font-size: 1.65rem; font-weight: 800;">👋 Bentornato su StudyAI, manu-rl013!</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">Pronto a spaccare lo studio oggi? Scegli una materia a sinistra o organizza la giornata qui sotto.</p>
+                </div>
+                <button class="btn btn-secondary" style="font-size: 0.82rem; padding: 9px 14px;" onclick="openTutorialAlert()">🎓 Guida Rapida</button>
+            </div>
+
+            <div class="panel animate-up delay-2" style="padding: 13px 20px; border-left: 4px solid var(--accent); flex-direction: row; align-items: center; gap: 10px;">
+                <span style="font-size: 1.15rem;">💡</span>
+                <p id="dailyQuoteText" style="font-size: 0.88rem; color: var(--text-muted); font-style: italic;">"Un'ora di studio fatta bene oggi vale tre ore di panico domani."</p>
+            </div>
+
+            <div class="animate-up delay-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
+                <div class="panel" style="min-height: 210px; justify-content: space-between; text-align: left;">
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 800; color: #ef4444; letter-spacing: 0.8px; text-transform: uppercase;">🔴 PROGRAMMA VERIFICHE & INTERROGAZIONI</div>
+                        <div id="examsList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.88rem;"></div>
+                    </div>
+                    <div style="display: flex; gap: 6px; margin-top: 10px;">
+                        <input type="text" id="newExamInput" class="search-input" placeholder="Es. Storia - Domani" style="padding: 8px 10px; font-size: 0.82rem;" onkeydown="if(event.key==='Enter') addExamReminder()">
+                        <button class="btn" style="padding: 8px 12px; font-size: 0.82rem;" onclick="addExamReminder()">+</button>
                     </div>
                 </div>
 
-                <div class="feature-card animate-up delay-3" onclick="goToFirstSubject()">
-                    <h3 id="card2Title">2. 📌 Spiegazione + Schema</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card2Desc">Trasforma testi lunghi in schemi e riassunti pronti.</p>
-                    <div class="video-preview">
-                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
-                        <div class="anim-schema-box">
-                            <div class="anim-doc">
-                                <div class="anim-line"></div>
-                                <div class="anim-line"></div>
-                                <div class="anim-line"></div>
-                            </div>
-                            <div class="anim-arrow">➔</div>
-                            <div class="anim-doc" style="border: 1px solid #6366f1;">
-                                <div class="anim-line" style="background: #818cf8; width: 70%;"></div>
-                                <div class="anim-line" style="background: #34d399; width: 85%;"></div>
-                            </div>
-                        </div>
+                <div class="panel" style="min-height: 210px; justify-content: space-between; opacity: 0.85;">
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.55rem; font-weight: 800; color: var(--accent); letter-spacing: 1px;">🏆 RANK</div>
+                    </div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 0.92rem; color: var(--text-main);">Classifica Studenti & Leghe</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
                     </div>
                 </div>
 
-                <div class="feature-card animate-up delay-4" onclick="goToFirstSubject()">
-                    <h3 id="card3Title">3. 🎯 Simulazione Verifica</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);" id="card3Desc">Mettiti alla prova con domande prima dell'interrogazione.</p>
-                    <div class="video-preview">
-                        <span class="video-tag">AUTO-PREVIEW • NO AUDIO</span>
-                        <div class="anim-quiz-opt">A) Risposta 1</div>
-                        <div class="anim-quiz-opt correct">B) Risposta Corretta ✓</div>
+                <div class="panel" style="min-height: 210px; justify-content: space-between; text-align: left;">
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 800; color: #10b981; letter-spacing: 0.8px; text-transform: uppercase;">⏱️ TIMER DI STUDIO</div>
+                        <div id="focusTimerDisplay" style="font-size: 2.1rem; font-weight: 800; margin-top: 10px; color: var(--text-main);">25:00</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem;" onclick="startFocusTimer()">▶ Avvia</button>
+                        <button class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.82rem;" onclick="pauseFocusTimer()">⏸ Pausa</button>
+                        <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" onclick="resetFocusTimer()">↺</button>
+                    </div>
+                </div>
+
+                <div class="panel" style="min-height: 210px; justify-content: space-between; opacity: 0.85;">
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.45rem; font-weight: 800; color: var(--text-muted); letter-spacing: 1px;">✨ EXTRA</div>
+                    </div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 0.92rem; color: var(--text-main);">Nuova funzione in arrivo</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
                     </div>
                 </div>
             </div>
@@ -1098,6 +1113,91 @@ function restoreSavedSetup() {
 }
 
 window.addEventListener('DOMContentLoaded', restoreSavedSetup);
+const dailyQuotes = [
+    '"Un\'ora di studio fatta bene oggi vale tre ore di panico domani."',
+    '"Non serve sapere tutto a memoria: serve saperlo spiegare con parole tue."',
+    '"Ogni pagina che ripassi adesso è un punto in più nel voto di domani."',
+    '"Costanza batte talento quando il talento non studia."'
+];
+
+function initHomeDashboard() {
+    const name = localStorage.getItem('studyai_username') || 'manu-rl013';
+    const banner = document.getElementById('homeWelcomeBanner');
+    if (banner) banner.textContent = `👋 Bentornato su StudyAI, ${name}!`;
+    const qEl = document.getElementById('dailyQuoteText');
+    if (qEl) qEl.textContent = dailyQuotes[new Date().getDate() % dailyQuotes.length];
+    renderExamsList();
+}
+
+function renderExamsList() {
+    const box = document.getElementById('examsList');
+    if (!box) return;
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    if (saved.length === 0) {
+        box.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">Nessuna verifica segnata. Aggiungine una qui sotto!</span>';
+        return;
+    }
+    box.innerHTML = saved.map((item, idx) => `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);">
+            <span>${item}</span>
+            <button onclick="removeExamReminder(${idx})" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-weight: 800;">✕</button>
+        </div>
+    `).join('');
+}
+
+function addExamReminder() {
+    const inp = document.getElementById('newExamInput');
+    const val = inp?.value.trim();
+    if (!val) return;
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    saved.push(val);
+    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    inp.value = '';
+    renderExamsList();
+}
+
+function removeExamReminder(index) {
+    const saved = JSON.parse(localStorage.getItem('studyai_exams') || '[]');
+    saved.splice(index, 1);
+    localStorage.setItem('studyai_exams', JSON.stringify(saved));
+    renderExamsList();
+}
+
+let timerSeconds = 25 * 60;
+let timerInterval = null;
+
+function updateTimerText() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    const el = document.getElementById('focusTimerDisplay');
+    if (el) el.textContent = `${m}:${s}`;
+}
+
+function startFocusTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerText();
+        } else {
+            pauseFocusTimer();
+            alert('🎉 Sessione di studio da 25 minuti completata! Ottimo lavoro Bro!');
+        }
+    }, 1000);
+}
+
+function pauseFocusTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function resetFocusTimer() {
+    pauseFocusTimer();
+    timerSeconds = 25 * 60;
+    updateTimerText();
+}
+
+window.addEventListener('DOMContentLoaded', initHomeDashboard);
     </script>
 </body>
 </html>
