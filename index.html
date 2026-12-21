@@ -1706,7 +1706,7 @@ async function sendChatMessage(customPromptText) {
         }
     });
 
-    const chosenModel = imgBase64 ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'llama-3.3-70b-versatile';
+    const chosenModel = imgBase64 ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'llama-3.1-8b-istant';
 
     try {
         const res = await fetch(WORKER_URL, {
