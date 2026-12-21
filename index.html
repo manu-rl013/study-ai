@@ -561,22 +561,21 @@
             </div>
         </div>
         
-<div class="workspace" id="studyView">
-            <div class="panel">
-                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblNotes">1. APPUNTI O ARGOMENTO</p>
-                <textarea id="studyNotes" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn" onclick="runAI('schema')" id="btnActionSchema">📌 Spiegazione + Schema</button>
-                    <button class="btn btn-secondary" onclick="runAI('riassunto')" id="btnActionSummary">📝 Riassunto</button>
-                    <button class="btn btn-secondary" onclick="runAI('quiz')" id="btnActionQuiz">🎯 Quiz Verifica</button>
-                </div>
+<div class="workspace" id="studyView" style="display: none; flex-direction: column; flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; height: calc(100vh - 115px);">
+            
+            <div style="background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.22)); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; justify-content: center; align-items: center; gap: 14px;">
+                <button class="btn" onclick="triggerChatQuickMode('quiz')" style="padding: 9px 22px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px var(--accent-glow);">🎯 Quiz</button>
+                <button class="btn" onclick="triggerChatQuickMode('schema')" style="padding: 9px 22px; border-radius: 20px; font-size: 0.9rem; background: #10b981; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);">📌 Schema</button>
             </div>
-            <div class="panel">
-                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblAiOut">2. RISPOSTA DEL TUTOR AI</p>
-                <div class="output-box" id="aiOutput">Seleziona una materia a sinistra per iniziare!</div>
+
+            <div id="chatMessagesContainer" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;"></div>
+
+            <div style="padding: 14px 18px; background: var(--bg-dark); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end;">
+                <textarea id="chatUserInput" rows="2" placeholder="Chiedi qualsiasi cosa o incolla gli appunti del libro..." style="flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; resize: none; max-height: 130px;" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChatMessage(); }"></textarea>
+                <button class="btn" onclick="sendChatMessage()" style="padding: 12px 18px; border-radius: 14px; font-size: 1rem;">➤</button>
             </div>
+
         </div>
-    </div>
 
    <script>
         var currentLang = 'it';
@@ -1572,40 +1571,111 @@ function updateApiStatusBadge() {
     }
 }
 
-async function runAI(mode) {
-    const output = document.getElementById('aiOutput');
-    const notes = document.getElementById('studyNotes')?.value.trim();
-    const apiKey = localStorage.getItem('studyai_gemini_key');
-    if (!apiKey) { output.innerHTML = '⚠️ <strong>Chiave API mancante!</strong> Vai nel tuo <strong>Profilo</strong> e incolla la chiave gratuita di Google AI Studio.'; return; }
-    if (!notes) { output.textContent = '✍️ Scrivi prima l\'argomento o incolla il testo del libro a sinistra!'; return; }
+function renderActiveChatMessages() {
+    const box = document.getElementById('chatMessagesContainer');
+    if (!box || !currentSubject) return;
+    const chats = getSubjectChats(currentSubject);
+    const chat = chats.find(c => c.id === activeChatId) || chats[0];
+    if (!chat) return;
 
-    const subj = currentSubject || 'Studio generale';
+    if (!chat.messages || chat.messages.length === 0) {
+        box.innerHTML = `
+            <div style="margin: auto; text-align: center; max-width: 440px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-size: 2.2rem;">⚡</div>
+                <div style="font-size: 1.05rem; color: var(--text-main); font-weight: 800;">Tutor AI di ${currentSubject}</div>
+                <p style="font-size: 0.85rem; line-height: 1.5;">Scrivimi qualsiasi domanda qui sotto, incolla gli appunti del libro oppure premi <strong>🎯 Quiz</strong> o <strong>📌 Schema</strong> qui in alto!</p>
+            </div>`;
+        return;
+    }
+
+    box.innerHTML = chat.messages.map((m, idx) => {
+        const isUser = m.role === 'user';
+        if (isUser) {
+            return `
+            <div style="align-self: flex-end; max-width: 78%; background: var(--accent); color: #ffffff; padding: 12px 16px; border-radius: 16px 16px 4px 16px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; box-shadow: 0 4px 12px var(--accent-glow);">${m.text.replace(/</g, '&lt;')}</div>`;
+        } else {
+            return `
+            <div style="align-self: flex-start; max-width: 85%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 14px 16px; border-radius: 16px 16px 16px 4px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);">
+                    <span style="font-size: 0.75rem; color: var(--accent); font-weight: 800;">⚡ StudyAI</span>
+                    <button onclick="copyChatReply(${idx})" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; cursor: pointer;">📋 Copia</button>
+                </div>
+                <div>${m.text.replace(/</g, '&lt;')}</div>
+            </div>`;
+        }
+    }).join('');
+
+    box.scrollTop = box.scrollHeight;
+}
+
+function copyChatReply(msgIndex) {
+    const chats = getSubjectChats(currentSubject);
+    const chat = chats.find(c => c.id === activeChatId);
+    if (chat && chat.messages[msgIndex]) {
+        navigator.clipboard.writeText(chat.messages[msgIndex].text);
+    }
+}
+
+function triggerChatQuickMode(mode) {
+    const inp = document.getElementById('chatUserInput');
+    const typed = inp?.value.trim();
+    if (mode === 'quiz') {
+        sendChatMessage(typed ? `🎯 Fammi un QUIZ di verifica su questo:\n${typed}` : '🎯 Fammi un QUIZ di verifica a risposta multipla (A/B/C/D) sull\'argomento di cui stiamo parlando (con soluzioni solo alla fine).');
+    } else if (mode === 'schema') {
+        sendChatMessage(typed ? `📌 Fammi una SPIEGAZIONE + SCHEMA su questo:\n${typed}` : '📌 Fammi una SPIEGAZIONE chiara + SCHEMA strutturato con punti elenco e parole chiave sull\'argomento di cui stiamo parlando.');
+    }
+}
+
+async function sendChatMessage(customPromptText) {
+    const inp = document.getElementById('chatUserInput');
+    const userText = (typeof customPromptText === 'string' ? customPromptText : inp?.value.trim());
+    if (!userText || !currentSubject) return;
+    if (inp) inp.value = '';
+
+    const chats = getSubjectChats(currentSubject);
+    const chat = chats.find(c => c.id === activeChatId);
+    if (!chat) return;
+
+    if (chat.messages.length === 0 && (chat.title === 'Nuova chat' || chat.title.startsWith('Chat #'))) {
+        chat.title = userText.replace(/^[🎯📌]\s*/, '').slice(0, 26) + (userText.length > 26 ? '...' : '');
+    }
+
+    chat.messages.push({ role: 'user', text: userText });
+    chat.messages.push({ role: 'ai', text: '⏳ StudyAI sta scrivendo...' });
+    saveSubjectChats(currentSubject, chats);
+    renderSubjectChatsList(currentSubject);
+    renderActiveChatMessages();
+
+    const apiKey = localStorage.getItem('studyai_gemini_key');
     const yearEl = document.getElementById('schoolYear');
     const schoolLevel = yearEl ? yearEl.options[yearEl.selectedIndex].text : 'Scuola';
-    let taskPrompt = mode === 'schema'
-        ? 'Fai una SPIEGAZIONE CHIARA e poi crea uno SCHEMA VISIVO strutturato con punti elenco e parole chiave per un\'interrogazione.'
-        : mode === 'riassunto'
-        ? 'Crea un RIASSUNTO EFFICACE, chiaro e organizzato per paragrafi brevi da ripetere ad alta voce.'
-        : 'Crea una SIMULAZIONE DI VERIFICA con 5 domande miste (3 a risposta multipla A/B/C/D e 2 aperte) con le SOLUZIONI solo alla fine.';
 
-    output.textContent = '⏳ StudyAI sta elaborando con Gemini...';
+    const historyText = chat.messages.slice(0, -1).map(m => `${m.role === 'user' ? 'Studente' : 'StudyAI'}: ${m.text}`).join('\n\n');
+    const fullPrompt = `Sei StudyAI, tutor scolastico chiaro, diretto e amichevole.\nMateria: ${currentSubject}\nLivello studente: ${schoolLevel}\n\nConversazione finora:\n${historyText}\n\nRispondi all'ultimo messaggio dello studente in modo chiaro e ben strutturato.`;
+
     try {
-        const res = await fetch(`https://googleapis.com/v1beta/models/gemini-pro:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        if (!apiKey) throw new Error('Chiave API mancante (incolla la chiave nel Profilo oppure attiva il ponte Cloudflare nello step successivo).');
+        const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `Sei StudyAI, tutor scolastico.\nMateria: ${subj}\nLivello: ${schoolLevel}\nCompito: ${taskPrompt}\n\nTesto:\n${notes}` }] }] })
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Errore API');
-        output.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta.';
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta.';
+        chat.messages[chat.messages.length - 1].text = reply;
+
         const prevActions = parseInt(localStorage.getItem('studyai_actions') || '0', 10) + 1;
         localStorage.setItem('studyai_actions', prevActions);
         const curScore = parseFloat(localStorage.getItem('studyai_score') || '6.0');
         localStorage.setItem('studyai_score', Math.min(10, (prevActions === 1 ? 6.5 : curScore + 0.3)).toFixed(1));
         updateProfileUI();
     } catch (err) {
-        output.textContent = '❌ Errore: ' + err.message;
+        chat.messages[chat.messages.length - 1].text = '❌ ' + err.message;
     }
+
+    saveSubjectChats(currentSubject, chats);
+    renderActiveChatMessages();
 }
 
 function openTutorialAlert() { tutStep = 0; document.getElementById('tutorialModal').style.display = 'flex'; }
