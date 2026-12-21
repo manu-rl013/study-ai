@@ -262,6 +262,10 @@
     <div class="modal-overlay" id="onboardingModal">
         <div class="modal-box">
             <h2 class="animate-up delay-1" id="obTitle">⚡ Configura la tua StudyAI</h2>
+            <div class="form-group animate-up delay-1">
+                <label for="userNameInput">0. Come ti chiami? <span style="font-weight: 600; font-size: 0.78rem; color: var(--text-muted);">(modificabile in seguito nella sezione profilo)</span></label>
+                <input type="text" class="search-input" id="userNameInput" placeholder="Es. Manuel, Manu..." value="manu-rl013">
+            </div>
             
 
             <div class="form-group animate-up delay-2">
@@ -704,7 +708,7 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
             document.getElementById('studyView').classList.remove('active');
             document.getElementById('profileView').style.display = 'flex';
             setText('pageTitle', "👤 Il tuo Account & Statistiche");
-            updateProfileCard();
+            updateProfileUI();
         }
 
         function openSubject(btn, subjectName) {
@@ -715,7 +719,7 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
             setText('pageTitle', subjectName);
             document.getElementById('homeView').style.display = 'none';
             document.getElementById('studyView').classList.add('active');
-            document.getElementById('notesInput').value = localStorage.getItem('studyai_' + subjectName) || '';
+            document.getElementById('studyNotes').value = localStorage.getItem('studyai_' + subjectName) || '';
         }
 
         function goToFirstSubject() {
@@ -725,9 +729,10 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
 
         function openTutorialAlert() { alert(translations[currentLang].tutorialMsg); }
 
-        document.getElementById('notesInput').addEventListener('input', function() {
-            if (currentSubject) localStorage.setItem('studyai_' + currentSubject, document.getElementById('notesInput').value);
-        });
+      document.getElementById('studyNotes').addEventListener('input', function() {
+    if (currentSubject) localStorage.setItem('studyai_' + currentSubject, document.getElementById('studyNotes').value);
+});
+        
 
       function logActivity(label) {
             var history = JSON.parse(localStorage.getItem('studyai_history') || '[]');
@@ -775,7 +780,7 @@ if (typeof updateProfileUI === 'function') updateProfileUI();
         }
 
         function runAction(type) {
-            var text = document.getElementById('notesInput').value.trim();
+            var text = document.getElementById('studyNotes').value.trim();
             var out = document.getElementById('aiOutput');
             if (!text) { out.innerText = "⚠️ Scrivi prima un argomento a sinistra!"; return; }
             var icon = type === 'quiz' ? '🎯' : (type === 'schema' ? '📌' : '📝');
