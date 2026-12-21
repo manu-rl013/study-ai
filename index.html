@@ -1092,16 +1092,20 @@ function showHome() {
 
 function showProfile() {
     const hv = document.getElementById('homeView');
-    const pv = document.getElementById('profileView');
     const sv = document.getElementById('studyView');
+    const pv = document.getElementById('profileView');
+    const main = document.querySelector('.main');
     if (hv) hv.style.display = 'none';
-    if (pv) pv.style.display = 'flex';
     if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
+    if (pv) {
+        if (main && pv.parentElement !== main) main.appendChild(pv);
+        pv.style.display = 'flex';
+    }
     document.getElementById('btnHome')?.classList.remove('active');
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     const pt = document.getElementById('pageTitle');
     if (pt) pt.textContent = '👤 Il tuo Account & Statistiche';
-    updateProfileUI();
+    if (typeof updateProfileUI === 'function') updateProfileUI();
 }
 
 function openSubject(btn, subjectName) {
