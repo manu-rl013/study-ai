@@ -465,6 +465,89 @@
             </div>
         </div>
 
+<div id="profileView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
+            <div class="panel" style="align-items: center; text-align: center; gap: 12px;">
+                <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
+                <div onclick="document.getElementById('avatarFileInput').click()" title="Tocca per cambiare foto" style="position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--bg-input); border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px var(--accent-glow);">
+                    <img id="profileBigImg" src="" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                    <span id="profileBigEmoji" style="font-size: 3rem;">🧑‍💻</span>
+                    <div style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.7rem; padding: 4px 0;">📷 Cambia</div>
+                </div>
+                <div>
+                    <h2 id="profileTitleName" style="font-size: 1.45rem; font-weight: 800;">manu-rl013</h2>
+                    <p style="font-size: 0.82rem; color: var(--text-muted);">Tocca il cerchio per caricare un'immagine o usare la fotocamera</p>
+                </div>
+                <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 18px; display: flex; gap: 18px; align-items: center;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Voto Percorso: <strong id="profileBigScore" style="color: var(--text-main);">N.C. (Non Classificato)</strong></span>
+                    <span style="color: var(--border);">|</span>
+                    <span id="profileBigStreak" style="font-size: 0.85rem; color: #f97316; font-weight: 800;">🔥 1 giorno di fila</span>
+                </div>
+            </div>
+
+            <div class="panel" style="gap: 12px;">
+                <h3 style="font-size: 1.05rem; color: var(--accent);">📋 I tuoi Dati</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 10px;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div>
+                        <div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div>
+                        <input type="text" id="inlineNameInput" class="search-input" style="display: none; margin-top: 6px; padding: 7px 10px; font-size: 0.92rem;" onkeydown="if(event.key==='Enter') saveInlineName()" onblur="saveInlineName()">
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineName()">✏️</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div><div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div><div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div></div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">🔒</span>
+                </div>
+                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div><div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div></div>
+                        <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineBox('inlineYearBox')">✏️</button>
+                    </div>
+                    <div id="inlineYearBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                        <select id="inlineYearSelect" onchange="syncInlineYear(this.value)">
+                            <option value="m1">1ª Media</option><option value="m2">2ª Media</option><option value="m3">3ª Media</option>
+                            <option value="s1">1ª Superiore</option><option value="s2">2ª Superiore</option><option value="s3">3ª Superiore</option><option value="s4">4ª Superiore</option><option value="s5">5ª Superiore</option>
+                        </select>
+                        <select id="inlineTrackSelect" style="display: none;" onchange="syncInlineTrack(this.value)">
+                            <option value="itis">💻 ITIS / Istituto Tecnico</option><option value="scientifico">🔬 Liceo Scientifico</option><option value="classico">🏛️ Liceo Classico / Linguistico</option><option value="professionale">🛠️ Istituto Professionale</option><option value="altro">🌍 Altro</option>
+                        </select>
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineYearBox')">✓ Fatto</button>
+                    </div>
+                </div>
+                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <div><div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div><div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div></div>
+                        <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openInlineSubjects()">✏️</button>
+                    </div>
+                    <div id="inlineSubjectsBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                        <div id="inlineSubjectsChips" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto;"></div>
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineSubjectsBox')">✓ Fatto</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="gap: 10px; border-color: var(--accent);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1.05rem; color: var(--accent);">🧠 Motore AI (Google Gemini)</h3>
+                    <span id="apiStatusBadge" style="font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; background: var(--bg-input); color: var(--text-muted);">Non configurata</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Incolla la tua chiave gratuita di Google AI Studio (salvata solo sul tuo dispositivo).</p>
+                <div style="display: flex; gap: 8px;">
+                    <input type="password" id="geminiKeyInput" class="search-input" placeholder="Incolla qui la chiave AIza...">
+                    <button class="btn" onclick="saveGeminiKey()" style="white-space: nowrap;">Salva Chiave</button>
+                </div>
+            </div>
+
+            <div class="panel" style="gap: 12px;">
+                <h3 style="font-size: 1.05rem; color: var(--accent);">🏆 Traguardi & Costanza</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                    <div id="badgeFirstStep" style="background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; font-size: 0.85rem;">🚀 <strong>Primo Avvio</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Account StudyAI attivato!</span></div>
+                    <div id="badgeStreak" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🔥 <strong>Costanza (3 giorni)</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Studia per 3 giorni di fila</span></div>
+                    <div id="badgeFirstVote" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🎓 <strong>Primo Voto</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Completa il tuo 1° schema o quiz</span></div>
+                </div>
+            </div>
+        </div>
+        
 <div class="workspace" id="studyView">
             <div class="panel">
                 <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblNotes">1. APPUNTI O ARGOMENTO</p>
