@@ -1126,11 +1126,40 @@ function renderSubjectChatsList(subj) {
     }
 
     list.innerHTML = chats.map(c => `
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; background: ${c.id === activeChatId ? 'var(--bg-input)' : 'transparent'}; border: 1px solid ${c.id === activeChatId ? 'var(--accent)' : 'transparent'};" onclick="selectSubjectChat('${c.id}')">
-            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.title}</span>
-            ${chats.length > 1 ? `<button onclick="event.stopPropagation(); deleteSubjectChat('${c.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;">✕</button>` : ''}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; background: ${c.id === activeChatId ? 'var(--bg-input)' : 'transparent'}; border: 1px solid ${c.id === activeChatId ? 'var(--accent)' : 'transparent'};" onclick="selectSubjectChat('${c.id}')">
+            <span id="chatTitleText_${c.id}" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.title}</span>
+            <input id="chatTitleInp_${c.id}" type="text" value="${c.title.replace(/"/g, '&quot;')}" style="display: none; flex: 1; width: 100%; background: var(--bg-dark); border: 1px solid var(--accent); color: var(--text-main); border-radius: 6px; padding: 2px 6px; font-size: 0.8rem;" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter') saveRenameChat('${c.id}')" onblur="saveRenameChat('${c.id}')">
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button onclick="event.stopPropagation(); startRenameChat('${c.id}')" title="Rinomina chat" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;">✏️</button>
+                ${chats.length > 1 ? `<button onclick="event.stopPropagation(); deleteSubjectChat('${c.id}')" title="Elimina chat" style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-size:0.75rem;">✕</button>` : ''}
+            </div>
         </div>
     `).join('');
+}
+
+function startRenameChat(chatId) {
+    const txt = document.getElementById('chatTitleText_' + chatId);
+    const inp = document.getElementById('chatTitleInp_' + chatId);
+    if (!txt || !inp) return;
+    txt.style.display = 'none';
+    inp.style.display = 'block';
+    inp.focus();
+    inp.select();
+}
+
+function saveRenameChat(chatId) {
+    const inp = document.getElementById('chatTitleInp_' + chatId);
+    if (!inp || !currentSubject) return;
+    const newTitle = inp.value.trim();
+    if (newTitle) {
+        const chats = getSubjectChats(currentSubject);
+        const target = chats.find(c => c.id === chatId);
+        if (target) {
+            target.title = newTitle;
+            saveSubjectChats(currentSubject, chats);
+        }
+    }
+    renderSubjectChatsList(currentSubject);
 }
 
 function createNewSubjectChat() {
