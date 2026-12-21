@@ -357,8 +357,19 @@
         </div>
 
         <button class="nav-home-btn active" id="btnHome" onclick="showHome()">🏠 Home & Tutorial</button>
-        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;" id="lblSidebarSubj">LE TUE MATERIE:</p>
-        <div class="subject-list" id="sidebarSubjects"></div>
+      <button class="nav-home-btn" id="btnToggleSubjects" onclick="toggleSubjectsAccordion()" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>📚 Materie</span>
+            <span id="subjectsArrow">▾</span>
+        </button>
+        <div class="subject-list" id="sidebarSubjects" style="display: none; max-height: 210px; padding-left: 6px; border-left: 2px solid var(--border);"></div>
+
+        <div id="sidebarChatsSection" style="display: none; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="sidebarChatsTitle" style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">💬 CHAT</span>
+                <button onclick="createNewSubjectChat()" style="background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer;">+ Nuova</button>
+            </div>
+            <div id="sidebarChatsList" style="display: flex; flex-direction: column; gap: 5px;"></div>
+        </div>
         <button class="btn btn-secondary" style="font-size: 0.82rem;" onclick="openOnboarding()" id="btnReconfig">⚙️ Anno / Materie / Tema</button>
     </div>
 
@@ -1078,13 +1089,85 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof updateProfileUI === 'function') updateProfileUI();
 });
 
+let activeChatId = null;
+
+function toggleSubjectsAccordion() {
+    const list = document.getElementById('sidebarSubjects');
+    const arrow = document.getElementById('subjectsArrow');
+    if (!list) return;
+    const isClosed = list.style.display === 'none';
+    list.style.display = isClosed ? 'flex' : 'none';
+    if (arrow) arrow.textContent = isClosed ? '▴' : '▾';
+}
+
+function getSubjectChats(subj) {
+    return JSON.parse(localStorage.getItem('studyai_chats_' + subj) || '[]');
+}
+
+function saveSubjectChats(subj, chats) {
+    localStorage.setItem('studyai_chats_' + subj, JSON.stringify(chats));
+}
+
+function renderSubjectChatsList(subj) {
+    const sec = document.getElementById('sidebarChatsSection');
+    const title = document.getElementById('sidebarChatsTitle');
+    const list = document.getElementById('sidebarChatsList');
+    if (!sec || !list) return;
+    sec.style.display = 'flex';
+    if (title) title.textContent = '💬 ' + subj.replace(/^[^\wÀ-ÿ]+/, '').trim();
+
+    let chats = getSubjectChats(subj);
+    if (chats.length === 0) {
+        chats = [{ id: 'chat_' + Date.now(), title: 'Nuova chat', messages: [] }];
+        saveSubjectChats(subj, chats);
+    }
+    if (!activeChatId || !chats.find(c => c.id === activeChatId)) {
+        activeChatId = chats[0].id;
+    }
+
+    list.innerHTML = chats.map(c => `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; background: ${c.id === activeChatId ? 'var(--bg-input)' : 'transparent'}; border: 1px solid ${c.id === activeChatId ? 'var(--accent)' : 'transparent'};" onclick="selectSubjectChat('${c.id}')">
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.title}</span>
+            ${chats.length > 1 ? `<button onclick="event.stopPropagation(); deleteSubjectChat('${c.id}')" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;">✕</button>` : ''}
+        </div>
+    `).join('');
+}
+
+function createNewSubjectChat() {
+    if (!currentSubject) return;
+    const chats = getSubjectChats(currentSubject);
+    const newChat = { id: 'chat_' + Date.now(), title: 'Chat #' + (chats.length + 1), messages: [] };
+    chats.unshift(newChat);
+    saveSubjectChats(currentSubject, chats);
+    activeChatId = newChat.id;
+    renderSubjectChatsList(currentSubject);
+    if (typeof renderActiveChatMessages === 'function') renderActiveChatMessages();
+}
+
+function selectSubjectChat(chatId) {
+    activeChatId = chatId;
+    renderSubjectChatsList(currentSubject);
+    if (typeof renderActiveChatMessages === 'function') renderActiveChatMessages();
+}
+
+function deleteSubjectChat(chatId) {
+    if (!currentSubject) return;
+    let chats = getSubjectChats(currentSubject).filter(c => c.id !== chatId);
+    saveSubjectChats(currentSubject, chats);
+    activeChatId = null;
+    renderSubjectChatsList(currentSubject);
+    if (typeof renderActiveChatMessages === 'function') renderActiveChatMessages();
+}
+
 function showHome() {
     const hv = document.getElementById('homeView');
     const pv = document.getElementById('profileView');
     const sv = document.getElementById('studyView');
+    const cs = document.getElementById('sidebarChatsSection');
     if (hv) hv.style.display = 'flex';
     if (pv) pv.style.display = 'none';
     if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
+    if (cs) cs.style.display = 'none';
     document.getElementById('btnHome')?.classList.add('active');
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     const pt = document.getElementById('pageTitle');
@@ -1096,9 +1179,11 @@ function showProfile() {
     const hv = document.getElementById('homeView');
     const sv = document.getElementById('studyView');
     const pv = document.getElementById('profileView');
+    const cs = document.getElementById('sidebarChatsSection');
     const main = document.querySelector('.main');
     if (hv) hv.style.display = 'none';
     if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
+    if (cs) cs.style.display = 'none';
     if (pv) {
         if (main && pv.parentElement !== main) main.appendChild(pv);
         pv.style.display = 'flex';
@@ -1112,21 +1197,20 @@ function showProfile() {
 
 function openSubject(btn, subjectName) {
     currentSubject = subjectName;
+    activeChatId = null;
     const hv = document.getElementById('homeView');
     const pv = document.getElementById('profileView');
     const sv = document.getElementById('studyView');
     if (hv) hv.style.display = 'none';
     if (pv) pv.style.display = 'none';
-    if (sv) { sv.style.display = 'grid'; sv.classList.add('active'); }
+    if (sv) { sv.style.display = 'flex'; sv.classList.add('active'); }
     document.getElementById('btnHome')?.classList.remove('active');
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     const pt = document.getElementById('pageTitle');
     if (pt) pt.textContent = subjectName;
-    const nb = document.getElementById('studyNotes');
-    if (nb) nb.value = localStorage.getItem('studyai_' + subjectName) || '';
-    const out = document.getElementById('aiOutput');
-    if (out) out.textContent = 'Pronto! Scrivi gli appunti o l\'argomento a sinistra e premi un pulsante.';
+    renderSubjectChatsList(subjectName);
+    if (typeof renderActiveChatMessages === 'function') renderActiveChatMessages();
 }
 
 function updateProfileUI() {
