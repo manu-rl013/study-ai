@@ -563,16 +563,26 @@
         
 <div class="workspace" id="studyView" style="display: none; flex-direction: column; flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; height: calc(100vh - 115px);">
             
-            <div style="background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(16, 185, 129, 0.14), rgba(99, 102, 241, 0.22)); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; justify-content: center; align-items: center; gap: 14px;">
+            <div style="background: linear-gradient(180deg, rgba(99, 102, 241, 0.22) 0%, rgba(16, 185, 129, 0.08) 65%, transparent 100%); padding: 14px 18px; display: flex; justify-content: center; align-items: center; gap: 14px;">
                 <button class="btn" onclick="triggerChatQuickMode('quiz')" style="padding: 9px 22px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px var(--accent-glow);">🎯 Quiz</button>
                 <button class="btn" onclick="triggerChatQuickMode('schema')" style="padding: 9px 22px; border-radius: 20px; font-size: 0.9rem; background: #10b981; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);">📌 Schema</button>
             </div>
 
             <div id="chatMessagesContainer" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;"></div>
 
-            <div style="padding: 14px 18px; background: var(--bg-dark); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end;">
-                <textarea id="chatUserInput" rows="2" placeholder="Chiedi qualsiasi cosa o incolla gli appunti del libro..." style="flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; resize: none; max-height: 130px;" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChatMessage(); }"></textarea>
-                <button class="btn" onclick="sendChatMessage()" style="padding: 12px 18px; border-radius: 14px; font-size: 1rem;">➤</button>
+            <div id="chatImagePreviewBar" style="display: none; padding: 8px 18px; background: var(--bg-dark); align-items: center; gap: 10px;">
+                <img id="chatAttachedThumb" src="" style="height: 46px; width: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--accent);">
+                <span style="font-size: 0.8rem; color: var(--text-muted); flex: 1;">Immagine pronta da inviare a Gemini</span>
+                <button onclick="clearChatAttachment()" style="background: transparent; border: none; color: #ef4444; font-weight: 800; cursor: pointer;">✕</button>
+            </div>
+
+            <div style="padding: 12px 16px; background: var(--bg-dark); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center;">
+                <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleChatImageSelect(event)">
+                <input type="file" id="chatGalleryInput" accept="image/*" style="display: none;" onchange="handleChatImageSelect(event)">
+                <button class="btn btn-secondary" onclick="document.getElementById('chatCameraInput').click()" title="Scatta foto con fotocamera" style="padding: 11px 12px; border-radius: 12px; font-size: 1rem;">📷</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('chatGalleryInput').click()" title="Scegli foto dalla galleria" style="padding: 11px 12px; border-radius: 12px; font-size: 1rem;">🖼️</button>
+                <textarea id="chatUserInput" rows="1" placeholder="Chiedi qualsiasi cosa o manda la foto del libro..." style="flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; resize: none; max-height: 110px;" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChatMessage(); }"></textarea>
+                <button class="btn" onclick="sendChatMessage()" style="padding: 11px 17px; border-radius: 14px; font-size: 1rem;">➤</button>
             </div>
 
         </div>
@@ -1571,6 +1581,32 @@ function updateApiStatusBadge() {
     }
 }
 
+let pendingChatImageBase64 = null;
+let pendingChatImageMime = 'image/jpeg';
+
+function handleChatImageSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    pendingChatImageMime = file.type || 'image/jpeg';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        pendingChatImageBase64 = dataUrl.split(',')[1];
+        const bar = document.getElementById('chatImagePreviewBar');
+        const thumb = document.getElementById('chatAttachedThumb');
+        if (thumb) thumb.src = dataUrl;
+        if (bar) bar.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+}
+
+function clearChatAttachment() {
+    pendingChatImageBase64 = null;
+    const bar = document.getElementById('chatImagePreviewBar');
+    if (bar) bar.style.display = 'none';
+}
+
 function renderActiveChatMessages() {
     const box = document.getElementById('chatMessagesContainer');
     if (!box || !currentSubject) return;
@@ -1583,16 +1619,18 @@ function renderActiveChatMessages() {
             <div style="margin: auto; text-align: center; max-width: 440px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
                 <div style="font-size: 2.2rem;">⚡</div>
                 <div style="font-size: 1.05rem; color: var(--text-main); font-weight: 800;">Tutor AI di ${currentSubject}</div>
-                <p style="font-size: 0.85rem; line-height: 1.5;">Scrivimi qualsiasi domanda qui sotto, incolla gli appunti del libro oppure premi <strong>🎯 Quiz</strong> o <strong>📌 Schema</strong> qui in alto!</p>
+                <p style="font-size: 0.85rem; line-height: 1.5;">Scrivimi qualsiasi domanda, scatta una foto 📷 al libro oppure premi <strong>🎯 Quiz</strong> o <strong>📌 Schema</strong> qui in alto!</p>
             </div>`;
         return;
     }
 
     box.innerHTML = chat.messages.map((m, idx) => {
-        const isUser = m.role === 'user';
-        if (isUser) {
+        if (m.role === 'user') {
             return `
-            <div style="align-self: flex-end; max-width: 78%; background: var(--accent); color: #ffffff; padding: 12px 16px; border-radius: 16px 16px 4px 16px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; box-shadow: 0 4px 12px var(--accent-glow);">${m.text.replace(/</g, '&lt;')}</div>`;
+            <div style="align-self: flex-end; max-width: 78%; background: var(--accent); color: #ffffff; padding: 12px 16px; border-radius: 16px 16px 4px 16px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; box-shadow: 0 4px 12px var(--accent-glow);">
+                ${m.image ? `<img src="${m.image}" style="max-width: 100%; max-height: 200px; border-radius: 10px; margin-bottom: 8px; display: block;">` : ''}
+                <div>${m.text.replace(/</g, '&lt;')}</div>
+            </div>`;
         } else {
             return `
             <div style="align-self: flex-start; max-width: 85%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 14px 16px; border-radius: 16px 16px 16px 4px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap;">
@@ -1604,16 +1642,13 @@ function renderActiveChatMessages() {
             </div>`;
         }
     }).join('');
-
     box.scrollTop = box.scrollHeight;
 }
 
 function copyChatReply(msgIndex) {
     const chats = getSubjectChats(currentSubject);
     const chat = chats.find(c => c.id === activeChatId);
-    if (chat && chat.messages[msgIndex]) {
-        navigator.clipboard.writeText(chat.messages[msgIndex].text);
-    }
+    if (chat && chat.messages[msgIndex]) navigator.clipboard.writeText(chat.messages[msgIndex].text);
 }
 
 function triggerChatQuickMode(mode) {
@@ -1628,20 +1663,28 @@ function triggerChatQuickMode(mode) {
 
 async function sendChatMessage(customPromptText) {
     const inp = document.getElementById('chatUserInput');
-    const userText = (typeof customPromptText === 'string' ? customPromptText : inp?.value.trim());
-    if (!userText || !currentSubject) return;
+    const rawText = (typeof customPromptText === 'string' ? customPromptText : inp?.value.trim());
+    if (!rawText && !pendingChatImageBase64) return;
+    if (!currentSubject) return;
+
+    const userText = rawText || '📷 Analizza questa foto e spiegamela in modo chiaro.';
+    const imgBase64 = pendingChatImageBase64;
+    const imgMime = pendingChatImageMime;
+    const imgPreviewUrl = imgBase64 ? `data:${imgMime};base64,${imgBase64}` : null;
+
     if (inp) inp.value = '';
+    clearChatAttachment();
 
     const chats = getSubjectChats(currentSubject);
     const chat = chats.find(c => c.id === activeChatId);
     if (!chat) return;
 
     if (chat.messages.length === 0 && (chat.title === 'Nuova chat' || chat.title.startsWith('Chat #'))) {
-        chat.title = userText.replace(/^[🎯📌]\s*/, '').slice(0, 26) + (userText.length > 26 ? '...' : '');
+        chat.title = userText.replace(/^[🎯📌📷]\s*/, '').slice(0, 26) + (userText.length > 26 ? '...' : '');
     }
 
-    chat.messages.push({ role: 'user', text: userText });
-    chat.messages.push({ role: 'ai', text: '⏳ StudyAI sta scrivendo...' });
+    chat.messages.push({ role: 'user', text: userText, image: imgPreviewUrl });
+    chat.messages.push({ role: 'ai', text: '⏳ StudyAI sta elaborando...' });
     saveSubjectChats(currentSubject, chats);
     renderSubjectChatsList(currentSubject);
     renderActiveChatMessages();
@@ -1649,21 +1692,22 @@ async function sendChatMessage(customPromptText) {
     const apiKey = localStorage.getItem('studyai_gemini_key');
     const yearEl = document.getElementById('schoolYear');
     const schoolLevel = yearEl ? yearEl.options[yearEl.selectedIndex].text : 'Scuola';
-
     const historyText = chat.messages.slice(0, -1).map(m => `${m.role === 'user' ? 'Studente' : 'StudyAI'}: ${m.text}`).join('\n\n');
     const fullPrompt = `Sei StudyAI, tutor scolastico chiaro, diretto e amichevole.\nMateria: ${currentSubject}\nLivello studente: ${schoolLevel}\n\nConversazione finora:\n${historyText}\n\nRispondi all'ultimo messaggio dello studente in modo chiaro e ben strutturato.`;
 
+    const parts = [{ text: fullPrompt }];
+    if (imgBase64) parts.push({ inline_data: { mime_type: imgMime, data: imgBase64 } });
+
     try {
-        if (!apiKey) throw new Error('Chiave API mancante (incolla la chiave nel Profilo oppure attiva il ponte Cloudflare nello step successivo).');
-        const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+        if (!apiKey) throw new Error('Chiave API mancante (nel prossimo step colleghiamo il ponte gratuito così non servirà più!).');
+        const res = await fetch(`https://googleapis.com/v1beta/models/gemini-pro:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+            body: JSON.stringify({ contents: [{ parts }] })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Errore API');
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta.';
-        chat.messages[chat.messages.length - 1].text = reply;
+        chat.messages[chat.messages.length - 1].text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta.';
 
         const prevActions = parseInt(localStorage.getItem('studyai_actions') || '0', 10) + 1;
         localStorage.setItem('studyai_actions', prevActions);
