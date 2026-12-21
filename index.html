@@ -453,116 +453,77 @@
             </div>
         </div>
 
-    <div id="profileView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
-            <div class="panel" style="align-items: center; text-align: center; gap: 12px;">
-                <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
-                <div onclick="document.getElementById('avatarFileInput').click()" title="Tocca per cambiare foto o usare la fotocamera" style="position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--bg-input); border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; box-shadow: 0 0 20px var(--accent-glow);">
-                    <img id="profileBigImg" src="" style="display: none; width: 100%; height: 100%; object-fit: cover;">
-                    <span id="profileBigEmoji" style="font-size: 3rem;">🧑‍💻</span>
-                    <div style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.7rem; padding: 4px 0;">📷 Cambia</div>
-                </div>
-                <div>
-                    <h2 id="profileTitleName" style="font-size: 1.45rem; font-weight: 800;">manu-rl013</h2>
-                    <p style="font-size: 0.82rem; color: var(--text-muted);">Tocca il cerchio per caricare un'immagine o usare la fotocamera</p>
-                </div>
-                <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 18px; display: flex; gap: 18px; align-items: center;">
-                    <span style="font-size: 0.85rem; color: var(--text-muted);">Voto Percorso: <strong id="profileBigScore" style="color: var(--text-main);">N.C. (Non Classificato)</strong></span>
-                    <span style="color: var(--border);">|</span>
-                    <span id="profileBigStreak" style="font-size: 0.85rem; color: #f97316; font-weight: 800;">🔥 1 giorno di fila</span>
-                </div>
+    <div id="homeView" style="display: flex; flex-direction: column; gap: 22px; width: 100%; padding: 4px 8px;">
+            
+            <div class="animate-up delay-1" style="text-align: center; padding: 10px 0 2px 0;">
+                <h2 id="homeWelcomeBanner" style="font-size: 2.25rem; font-weight: 800; background: linear-gradient(90deg, #ffffff, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px;">👋 Bentornato su StudyAI, manu-rl013!</h2>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin-top: 6px;">Pronto a spaccare lo studio oggi? Scegli una materia a sinistra o organizza la giornata qui sotto.</p>
             </div>
 
-            <div class="panel" style="gap: 12px;">
-                <h3 style="font-size: 1.05rem; color: var(--accent);">📋 I tuoi Dati</h3>
+            <div class="panel animate-up delay-2" style="max-width: 680px; width: 100%; margin: 0 auto; padding: 12px 20px; border-left: 4px solid var(--accent); flex-direction: row; justify-content: center; align-items: center; gap: 10px; text-align: center;">
+                <span style="font-size: 1.2rem;">💡</span>
+                <p id="dailyQuoteText" style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">"Un'ora di studio fatta bene oggi vale tre ore di panico domani."</p>
+            </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); gap: 10px;">
-                    <div style="flex: 1;">
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Nome Studente</div>
-                        <div id="profRowName" style="font-size: 0.98rem; font-weight: 800;">manu-rl013</div>
-                        <input type="text" id="inlineNameInput" class="search-input" style="display: none; margin-top: 6px; padding: 7px 10px; font-size: 0.92rem;" onkeydown="if(event.key==='Enter') saveInlineName()" onblur="saveInlineName()">
-                    </div>
-                    <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineName()" title="Modifica Nome">✏️</button>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border);">
+            <div id="homeCardsGrid" class="animate-up delay-3" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; width: 100%; margin-top: 6px;">
+                
+                <div id="cardBoxExams" class="panel" style="min-height: 205px; justify-content: space-between; text-align: left; position: relative; transition: 0.25s;">
                     <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);">Account creato il</div>
-                        <div id="profRowCreated" style="font-size: 0.98rem; font-weight: 800;">20 Dicembre 2026</div>
-                    </div>
-                    <span style="font-size: 0.85rem; color: var(--text-muted);" title="Data fissa non modificabile">🔒</span>
-                </div>
-
-                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">Anno di Studio & Indirizzo</div>
-                            <div id="profRowYear" style="font-size: 0.98rem; font-weight: 800;">3ª Media</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span onclick="expandHomeCard('cardBoxExams')" style="cursor: pointer; font-size: 0.85rem; font-weight: 800; color: #ef4444; letter-spacing: 0.8px; text-transform: uppercase;">🔴 PROGRAMMA VERIFICHE & INTERROGAZIONI</span>
+                            <button onclick="expandHomeCard('cardBoxExams')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
                         </div>
-                        <button class="btn btn-secondary" style="padding: 7px 11px;" onclick="toggleInlineBox('inlineYearBox')" title="Modifica Anno">✏️</button>
+                        <div id="examsList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.88rem;"></div>
                     </div>
-                    <div id="inlineYearBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
-                        <select id="inlineYearSelect" onchange="syncInlineYear(this.value)">
-                            <option value="m1">1ª Media</option>
-                            <option value="m2">2ª Media</option>
-                            <option value="m3">3ª Media</option>
-                            <option value="s1">1ª Superiore</option>
-                            <option value="s2">2ª Superiore</option>
-                            <option value="s3">3ª Superiore</option>
-                            <option value="s4">4ª Superiore</option>
-                            <option value="s5">5ª Superiore</option>
-                        </select>
-                        <select id="inlineTrackSelect" style="display: none;" onchange="syncInlineTrack(this.value)">
-                            <option value="itis">💻 ITIS / Istituto Tecnico</option>
-                            <option value="scientifico">🔬 Liceo Scientifico</option>
-                            <option value="classico">🏛️ Liceo Classico / Linguistico</option>
-                            <option value="professionale">🛠️ Istituto Professionale</option>
-                            <option value="altro">🌍 Altro</option>
-                        </select>
-                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineYearBox')">✓ Fatto</button>
+                    <div style="display: flex; gap: 6px; margin-top: 10px;">
+                        <input type="text" id="newExamInput" class="search-input" placeholder="Es. Storia - Domani" style="padding: 8px 10px; font-size: 0.82rem;" onkeydown="if(event.key==='Enter') addExamReminder()">
+                        <button class="btn" style="padding: 8px 12px; font-size: 0.82rem;" onclick="addExamReminder()">+</button>
                     </div>
                 </div>
 
-                <div style="background: var(--bg-input); padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                        <div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">Materie Attive</div>
-                            <div id="profRowSubjects" style="font-size: 0.9rem; font-weight: 700; line-height: 1.4;">Italiano, Storia, Matematica...</div>
+                <div id="cardBoxRank" class="panel" style="min-height: 205px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <button onclick="expandHomeCard('cardBoxRank')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
+                        <div onclick="expandHomeCard('cardBoxRank')" style="cursor: pointer; font-size: 1.55rem; font-weight: 800; color: var(--accent); letter-spacing: 1px;">🏆 RANK</div>
+                    </div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 0.92rem; color: var(--text-main);">Nuova funzione in arrivo</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
+                    </div>
+                </div>
+
+                <div id="cardBoxTimer" class="panel" style="min-height: 205px; justify-content: space-between; text-align: left; transition: 0.25s;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span onclick="expandHomeCard('cardBoxTimer')" style="cursor: pointer; font-size: 0.85rem; font-weight: 800; color: #10b981; letter-spacing: 0.8px; text-transform: uppercase;">⏱️ TIMER DI STUDIO</span>
+                            <button onclick="expandHomeCard('cardBoxTimer')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
                         </div>
-                        <button class="btn btn-secondary" style="padding: 7px 11px; flex-shrink: 0;" onclick="openInlineSubjects()" title="Modifica Materie">✏️</button>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                            <div id="focusTimerDisplay" style="font-size: 2.15rem; font-weight: 800; color: var(--text-main);">25:00</div>
+                            <button onclick="toggleTimerEdit()" title="Modifica minuti" style="background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 0.8rem;">✏️</button>
+                            <input type="number" id="inlineTimerInput" min="1" max="180" value="25" style="display: none; width: 68px; background: var(--bg-input); border: 1px solid var(--accent); color: var(--text-main); border-radius: 8px; padding: 5px 8px; font-size: 0.9rem;" onkeydown="if(event.key==='Enter') saveTimerMinutes()" onblur="saveTimerMinutes()">
+                        </div>
                     </div>
-                    <div id="inlineSubjectsBox" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
-                        <div id="inlineSubjectsChips" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto;"></div>
-                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem; align-self: flex-end;" onclick="toggleInlineBox('inlineSubjectsBox')">✓ Fatto</button>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem;" onclick="startFocusTimer()">▶ Avvia</button>
+                        <button class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.82rem;" onclick="pauseFocusTimer()">⏸ Pausa</button>
+                        <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" onclick="resetFocusTimer()">↺</button>
                     </div>
                 </div>
-            </div>
 
-            <div class="panel" style="gap: 12px;">
-                <h3 style="font-size: 1.05rem; color: var(--accent);">🏆 Traguardi & Costanza</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-                    <div id="badgeFirstStep" style="background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; font-size: 0.85rem;">🚀 <strong>Primo Avvio</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Account StudyAI attivato!</span></div>
-                    <div id="badgeStreak" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🔥 <strong>Costanza (3 giorni)</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Studia per 3 giorni di fila</span></div>
-                    <div id="badgeFirstVote" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; opacity: 0.65;">🎓 <strong>Primo Voto</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Completa il tuo 1° schema o quiz</span></div>
+                <div id="cardBoxExtra" class="panel" style="min-height: 205px; justify-content: space-between; opacity: 0.85; transition: 0.25s;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <button onclick="expandHomeCard('cardBoxExtra')" title="Espandi / Riduci" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem;">⤢</button>
+                        <div onclick="expandHomeCard('cardBoxExtra')" style="cursor: pointer; font-size: 1.45rem; font-weight: 800; color: var(--text-muted); letter-spacing: 1px;">✨ EXTRA</div>
+                    </div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 0.92rem; color: var(--text-main);">Nuova funzione in arrivo</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
+                    </div>
                 </div>
+
             </div>
         </div>
-
-        <div class="workspace" id="studyView">
-            <div class="panel">
-                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblNotes">1. APPUNTI O ARGOMENTO</p>
-                <textarea id="studyNotes" placeholder="Scrivi l'argomento o incolla il testo del libro..."></textarea>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn" onclick="runAI('schema')" id="btnActionSchema">📌 Spiegazione + Schema</button>
-                    <button class="btn btn-secondary" onclick="runAI('riassunto')" id="btnActionSummary">📝 Riassunto</button>
-                    <button class="btn btn-secondary" onclick="runAI('quiz')" id="btnActionQuiz">🎯 Quiz Verifica</button>
-                </div>
-            </div>
-            <div class="panel">
-                <p style="font-size: 0.85rem; color: var(--text-muted);" id="lblAiOut">2. RISPOSTA DEL TUTOR AI</p>
-                <div class="output-box" id="aiOutput">Seleziona una materia a sinistra per iniziare!</div>
-            </div>
-        </div>
-    </div>
    <script>
         var currentLang = 'it';
         var selectedDevice = 'pc';
@@ -1191,10 +1152,64 @@ function pauseFocusTimer() {
     timerInterval = null;
 }
 
+let customMinutes = 25;
+let expandedCardId = null;
+
+function toggleTimerEdit() {
+    const disp = document.getElementById('focusTimerDisplay');
+    const inp = document.getElementById('inlineTimerInput');
+    if (inp.style.display === 'none') {
+        pauseFocusTimer();
+        inp.value = customMinutes;
+        disp.style.display = 'none';
+        inp.style.display = 'inline-block';
+        inp.focus();
+        inp.select();
+    } else {
+        saveTimerMinutes();
+    }
+}
+
+function saveTimerMinutes() {
+    const disp = document.getElementById('focusTimerDisplay');
+    const inp = document.getElementById('inlineTimerInput');
+    const mins = parseInt(inp.value, 10);
+    if (mins && mins >= 1 && mins <= 180) {
+        customMinutes = mins;
+        timerSeconds = customMinutes * 60;
+        updateTimerText();
+    }
+    inp.style.display = 'none';
+    disp.style.display = 'block';
+}
+
 function resetFocusTimer() {
     pauseFocusTimer();
-    timerSeconds = 25 * 60;
+    timerSeconds = customMinutes * 60;
     updateTimerText();
+}
+
+function expandHomeCard(cardId) {
+    const allCards = ['cardBoxExams', 'cardBoxRank', 'cardBoxTimer', 'cardBoxExtra'];
+    const grid = document.getElementById('homeCardsGrid');
+    if (expandedCardId === cardId) {
+        expandedCardId = null;
+        grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        allCards.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.style.display = 'flex'; el.style.minHeight = '205px'; }
+        });
+    } else {
+        expandedCardId = cardId;
+        grid.style.gridTemplateColumns = '1fr';
+        allCards.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.display = (id === cardId) ? 'flex' : 'none';
+                if (id === cardId) el.style.minHeight = '420px';
+            }
+        });
+    }
 }
 
 window.addEventListener('DOMContentLoaded', initHomeDashboard);
