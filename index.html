@@ -329,7 +329,7 @@
                 </div>
             </div>
 
-            <button class="btn animate-up delay-6" style="width: 100%; font-size: 1rem; padding: 14px;" onclick="finishOnboarding()" id="btnStartApp">🚀 Avvia StudyAI</button>
+            <button class="btn animate-up delay-6" style="width: 100%; font-size: 1rem; padding: 14px;" onclick="localStorage.setItem('studyai_onboarded','true'); document.getElementById('onboardingModal').style.display='none'; if(typeof finishOnboarding==='function')finishOnboarding();" id="btnStartApp">🚀 Avvia StudyAI</button>
         </div>
     </div>
 <div class="sidebar">
@@ -1213,6 +1213,12 @@ function expandHomeCard(cardId) {
 }
 
 window.addEventListener('DOMContentLoaded', initHomeDashboard);
+
+if (localStorage.getItem('studyai_onboarded') === 'true' || localStorage.getItem('studyai_username') || localStorage.getItem('studyai_gemini_key')) {
+    localStorage.setItem('studyai_onboarded', 'true');
+    const ob = document.getElementById('onboardingModal');
+    if (ob) ob.style.display = 'none';
+}
     </script>
 </body>
 </html>
