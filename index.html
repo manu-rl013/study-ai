@@ -393,66 +393,6 @@
             </div>
         </div>
 
-        <div id="homeView" style="display: flex; flex-direction: column; gap: 18px; max-width: 880px; width: 100%; margin: 0 auto;">
-            <div class="panel animate-up delay-1" style="padding: 24px 28px; background: linear-gradient(135deg, var(--bg-card), rgba(99, 102, 241, 0.14)); border-color: var(--accent); flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <h2 id="homeWelcomeBanner" style="font-size: 1.65rem; font-weight: 800;">👋 Bentornato su StudyAI, manu-rl013!</h2>
-                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">Pronto a spaccare lo studio oggi? Scegli una materia a sinistra o organizza la giornata qui sotto.</p>
-                </div>
-                <button class="btn btn-secondary" style="font-size: 0.82rem; padding: 9px 14px;" onclick="openTutorialAlert()">🎓 Guida Rapida</button>
-            </div>
-
-            <div class="panel animate-up delay-2" style="padding: 13px 20px; border-left: 4px solid var(--accent); flex-direction: row; align-items: center; gap: 10px;">
-                <span style="font-size: 1.15rem;">💡</span>
-                <p id="dailyQuoteText" style="font-size: 0.88rem; color: var(--text-muted); font-style: italic;">"Un'ora di studio fatta bene oggi vale tre ore di panico domani."</p>
-            </div>
-
-            <div class="animate-up delay-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
-                <div class="panel" style="min-height: 210px; justify-content: space-between; text-align: left;">
-                    <div>
-                        <div style="font-size: 0.82rem; font-weight: 800; color: #ef4444; letter-spacing: 0.8px; text-transform: uppercase;">🔴 PROGRAMMA VERIFICHE & INTERROGAZIONI</div>
-                        <div id="examsList" style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 0.88rem;"></div>
-                    </div>
-                    <div style="display: flex; gap: 6px; margin-top: 10px;">
-                        <input type="text" id="newExamInput" class="search-input" placeholder="Es. Storia - Domani" style="padding: 8px 10px; font-size: 0.82rem;" onkeydown="if(event.key==='Enter') addExamReminder()">
-                        <button class="btn" style="padding: 8px 12px; font-size: 0.82rem;" onclick="addExamReminder()">+</button>
-                    </div>
-                </div>
-
-                <div class="panel" style="min-height: 210px; justify-content: space-between; opacity: 0.85;">
-                    <div style="text-align: right;">
-                        <div style="font-size: 1.55rem; font-weight: 800; color: var(--accent); letter-spacing: 1px;">🏆 RANK</div>
-                    </div>
-                    <div style="text-align: left;">
-                        <p style="font-size: 0.92rem; color: var(--text-main);">Classifica Studenti & Leghe</p>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
-                    </div>
-                </div>
-
-                <div class="panel" style="min-height: 210px; justify-content: space-between; text-align: left;">
-                    <div>
-                        <div style="font-size: 0.82rem; font-weight: 800; color: #10b981; letter-spacing: 0.8px; text-transform: uppercase;">⏱️ TIMER DI STUDIO</div>
-                        <div id="focusTimerDisplay" style="font-size: 2.1rem; font-weight: 800; margin-top: 10px; color: var(--text-main);">25:00</div>
-                    </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button class="btn" style="padding: 8px 14px; font-size: 0.82rem;" onclick="startFocusTimer()">▶ Avvia</button>
-                        <button class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.82rem;" onclick="pauseFocusTimer()">⏸ Pausa</button>
-                        <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" onclick="resetFocusTimer()">↺</button>
-                    </div>
-                </div>
-
-                <div class="panel" style="min-height: 210px; justify-content: space-between; opacity: 0.85;">
-                    <div style="text-align: right;">
-                        <div style="font-size: 1.45rem; font-weight: 800; color: var(--text-muted); letter-spacing: 1px;">✨ EXTRA</div>
-                    </div>
-                    <div style="text-align: left;">
-                        <p style="font-size: 0.92rem; color: var(--text-main);">Nuova funzione in arrivo</p>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">🔒 Non ancora disponibile</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     <div id="homeView" style="display: flex; flex-direction: column; gap: 22px; width: 100%; padding: 4px 8px;">
             
             <div class="animate-up delay-1" style="text-align: center; padding: 10px 0 2px 0;">
@@ -1219,6 +1159,24 @@ if (localStorage.getItem('studyai_onboarded') === 'true' || localStorage.getItem
     const ob = document.getElementById('onboardingModal');
     if (ob) ob.style.display = 'none';
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+    const defaultSubs = ['📚 Italiano', '🏛️ Storia', '🌍 Geografia', '📐 Matematica', '🔬 Scienze', '🇬🇧 Inglese', '💻 Informatica'];
+    const sidebar = document.getElementById('sidebarSubjects');
+    if (sidebar && sidebar.children.length === 0) {
+        const saved = JSON.parse(localStorage.getItem('studyai_subjects') || 'null') || defaultSubs;
+        saved.forEach(sub => {
+            const b = document.createElement('button');
+            b.className = 'subject-btn';
+            b.textContent = sub;
+            b.onclick = function() { openSubject(this, sub); };
+            sidebar.appendChild(b);
+        });
+        localStorage.setItem('studyai_subjects', JSON.stringify(saved));
+    }
+    if (typeof updateProfileUI === 'function') updateProfileUI();
+});
+
     </script>
 </body>
 </html>
