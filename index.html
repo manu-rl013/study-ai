@@ -1472,7 +1472,7 @@ function showRankView() {
     document.getElementById('rankTitleName').textContent = st.tierIdx === 0 ? 'N.C. (Non Classificato)' : `${tier.name} — ${pct}%`;
     document.getElementById('rankTitleName').style.color = tier.color;
     document.getElementById('rankRarityText').textContent = tier.rarity;
-    document.getElementById('rankPercentText').textContent = `${pct}% / 100% (Oggi: ${st.todayPts || 0}% / 25% max)`;
+    document.getElementById('rankPercentText').textContent = `${pct}% / 100% (Oggi: ${st.todayPts || 0}% / 15% max)`;
     setTimeout(() => {
         const bar = document.getElementById('rankProgressBar');
         if (bar) { bar.style.width = `${pct}%`; bar.style.background = tier.color; }
