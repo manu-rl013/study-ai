@@ -1393,10 +1393,15 @@ function addRankPoints(rawPts) {
     const today = new Date().toDateString();
     let st = getRankState();
     const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
-    const streakBonus = (st.lastDay !== today && streak >= 2) ? 5 : 0;
-    const remainingDaily = Math.max(0, 25 - (st.todayPts || 0));
-    const gained = Math.min(remainingDaily, rawPts + streakBonus);
-    if (gained <= 0) return;
+    const streakBonus = (st.lastDay !== today && streak >= 2) ? 2 : 0;
+
+    const tierMultipliers = [1.0, 1.0, 0.75, 0.5, 0.35, 0.2, 0.15];
+    const mult = tierMultipliers[st.tierIdx] || 1.0;
+    const scaledPts = Math.max(1, Math.round((rawPts + streakBonus) * mult));
+
+    const remainingDaily = Math.max(0, 15 - (st.todayPts || 0));
+    const gained = Math.min(remainingDaily, scaledPts);
+    if (gained <= 0) return 0;
 
     st.todayPts = (st.todayPts || 0) + gained;
     if (st.tierIdx === 0) {
@@ -1413,6 +1418,7 @@ function addRankPoints(rawPts) {
     st.lastDay = today;
     localStorage.setItem('studyai_rank_v2', JSON.stringify(st));
     updateRankBadges();
+    return gained;
 }
 
 function updateRankBadges() {
