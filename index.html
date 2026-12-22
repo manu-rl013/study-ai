@@ -2322,18 +2322,20 @@ function triggerGradeReveal(finalVote) {
     const btnEl = document.getElementById('gradeActionBtn');
     if (!overlay || !numEl) return;
 
+    if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
     numEl.classList.remove('grade-vibrate');
     btnEl.style.opacity = '0';
     btnEl.style.pointerEvents = 'none';
     overlay.style.display = 'flex';
 
     let current = 0.0;
-    const step = vote / 28;
-    const interval = setInterval(() => {
+    const step = vote / 26;
+    clearInterval(overlay._animTimer);
+    overlay._animTimer = setInterval(() => {
         current += step;
         if (current >= vote) {
             current = vote;
-            clearInterval(interval);
+            clearInterval(overlay._animTimer);
             const finalCol = getGradeSolidColor(vote);
             numEl.textContent = vote.toFixed(1);
             numEl.style.color = finalCol;
@@ -2356,7 +2358,18 @@ function triggerGradeReveal(finalVote) {
             numEl.style.color = tempCol;
             if (glowEl) glowEl.style.background = tempCol;
         }
-    }, 35);
+    }, 32);
+}
+
+function closeGradeReveal() {
+    const overlay = document.getElementById('gradeRevealOverlay');
+    if (overlay) {
+        clearInterval(overlay._animTimer);
+        overlay.style.display = 'none';
+    }
+    const sheet = document.getElementById('studyBottomSheet');
+    if (sheet) sheet.style.display = 'none';
+    if (currentSubject) renderActiveChatMessages();
 }
 
 function closeGradeReveal() {
