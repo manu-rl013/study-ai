@@ -1831,7 +1831,7 @@ async function openStudySheet(mode) {
         body.innerHTML = `<div style="margin:auto; text-align:center;"><div class="wa-typing-dots"><span></span><span></span><span></span></div><p style="margin-top:10px; color:var(--text-muted);">Sto creando lo schema perfetto...</p></div>`;
         try {
             const resText = await callStudyAI([
-                { role: 'system', content: `Sei StudyAI. Crea una SPIEGAZIONE CHIARA e uno SCHEMA VISIVO per ${currentSubject} (${schoolLevel}). Regole: NON usare tabelle con trattini |---|; usa titoli chiari con ###, elenchi puntati con - e parole chiave in **grassetto**.` },
+                { role: 'system', content: `Sei StudyAI. Crea una spiegazione chiara e uno schema testuale ordinato per ${currentSubject} (${schoolLevel}). Regole assolute: usa SOLO titoli con ### e punti elenco con -. NON fare disegni, NON fare timeline, NON usare barre verticali |, trattini --- o segni +.` },
                 { role: 'user', content: `Argomento / Appunti:\n${topic}` }
             ]);
             const formattedHtml = resText
