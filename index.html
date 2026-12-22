@@ -553,22 +553,27 @@
             </div>
         </div>
 
-        <div id="sfidaView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
-            <div class="panel" style="align-items: center; text-align: center; gap: 14px; padding: 26px;">
+      <div id="sfidaView" style="display: none; flex-direction: column; gap: 20px; max-width: 780px; width: 100%; margin: 0 auto;">
+            <div class="panel" style="align-items: center; text-align: center; gap: 16px; padding: 28px;">
                 <h2 style="font-size: 1.65rem; font-weight: 800;">⚔️ Arena Sfida 1v1 — Vero o Falso</h2>
-                <p style="font-size: 0.9rem; color: var(--text-muted); max-width: 500px;">Sfida un avversario AI calibrato sul tuo Rank (oppure un compagno dal vivo sullo stesso schermo). Vince chi arriva per primo a <strong>5 punti</strong>!</p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; width: 100%; max-width: 520px;">
-                    <select id="sfidaSubjectSelect" style="flex: 1; min-width: 180px;"></select>
-                    <select id="sfidaModeSelect" style="flex: 1; min-width: 180px;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 560px;">
+                    <select id="sfidaSubjectSelect" style="flex: 1; min-width: 190px;"></select>
+                    <select id="sfidaModeSelect" onchange="toggleOnlineInviteBox()" style="flex: 1; min-width: 210px;">
                         <option value="bot">🤖 1v1 contro Avversario AI</option>
                         <option value="local">👥 1v1 Amico (Stesso Schermo)</option>
+                        <option value="online">🌐 1v1 contro Altro Utente</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 12px; margin-top: 8px;">
-                    <button class="btn" onclick="startSfidaMatch()" style="background: #10b981; padding: 12px 26px; font-size: 1rem;">🚀 Gioca Ora (5 Punti)</button>
-                    <button class="btn btn-secondary" onclick="openSfidaIntroOverlay(true)" style="padding: 12px 16px; font-size: 0.85rem;">ℹ️ Regole</button>
+                <div id="sfidaOnlineBox" style="display: none; flex-direction: column; gap: 8px; background: var(--bg-input); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 16px; width: 100%; max-width: 560px; font-size: 0.84rem;">
+                    <div>🌐 <strong>Matchmaking & Sfida Utente:</strong> Manda il codice stanza a un utente o avvia la sfida online!</div>
+                    <div style="display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                        <span id="sfidaRoomCode" style="background: var(--bg-dark); padding: 6px 12px; border-radius: 8px; font-weight: 800; color: #38bdf8; letter-spacing: 1px;">STUDY-4821</span>
+                        <button class="btn btn-secondary" onclick="navigator.clipboard.writeText('Sfidami su StudyAI! Codice: ' + document.getElementById('sfidaRoomCode').textContent)" style="padding: 6px 12px; font-size: 0.78rem;">📋 Copia Invito</button>
+                    </div>
                 </div>
+                <button class="btn" onclick="startSfidaMatch()" style="background: #10b981; color: #052e16; font-weight: 800; padding: 13px 32px; font-size: 1.05rem; box-shadow: 0 6px 20px rgba(16,185,129,0.35);">🚀 Gioca Ora (5 Punti)</button>
             </div>
+
             <div id="sfidaArenaBox" class="panel" style="display: none; gap: 18px; padding: 24px; border-color: var(--accent);">
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 12px 18px; border-radius: 14px; border: 1px solid var(--border);">
                     <div style="text-align: left;"><div style="font-size: 0.75rem; color: var(--text-muted);">TU (G1)</div><div id="sfidaScoreP1" style="font-size: 1.6rem; font-weight: 800; color: #10b981;">0 / 5</div></div>
@@ -576,21 +581,41 @@
                     <div style="text-align: right;"><div id="sfidaP2Label" style="font-size: 0.75rem; color: var(--text-muted);">AVVERSARIO</div><div id="sfidaScoreP2" style="font-size: 1.6rem; font-weight: 800; color: #ef4444;">0 / 5</div></div>
                 </div>
                 <div id="sfidaQuestionCard" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.5; min-height: 110px; display: flex; align-items: center; justify-content: center;">Preparazione domanda...</div>
-                <div id="sBotsBot" style="display: flex; color: #052e16; font-weight: 800; gap: 14px; justify-content: center;">
-                    <button class="btn" onclick="answerSfidaBot(true)" style="flex: 1; max-width: 220px; padding: 16px; color: #052e16; font-weight: 800; font-size: 1.1rem; background: #10b981;">✅ VERO</button>
-                    <button class="btn" onclick="answerSfidaBot(false)" style="flex: 1; max-width: 220px; padding: 16px; color: #ffffff; font-weight: 800; font-size: 1.1rem; background: #ef4444;">❌ FALSO</button>
+                <div id="sfidaControlsBot" style="display: flex; gap: 14px; justify-content: center;">
+                    <button class="btn" onclick="answerSfidaBot(true)" style="flex: 1; max-width: 220px; padding: 16px; font-size: 1.1rem; background: #10b981; color: #052e16; font-weight: 800;">✅ VERO</button>
+                    <button class="btn" onclick="answerSfidaBot(false)" style="flex: 1; max-width: 220px; padding: 16px; font-size: 1.1rem; background: #ef4444; color: #ffffff; font-weight: 800;">❌ FALSO</button>
                 </div>
                 <div id="sfidaControlsLocal" style="display: none; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div style="background: rgba(16,185,129,0.1); border: 1px solid #10b981; border-radius: 14px; padding: 12px; text-align: center;">
                         <div style="font-size: 0.78rem; font-weight: 800; color: #10b981; margin-bottom: 8px;">GIOCATORE 1</div>
-                        <div style="display: flex; gap: 8px;"><button class="btn" onclick="answerSfidaLocal(1, true)" style="flex:1; background:#10b981; padding:12px;">VERO</button><button class="btn" onclick="answerSfidaLocal(1, false)" style="flex:1; background:#ef4444; padding:12px;">FALSO</button></div>
+                        <div style="display: flex; gap: 8px;"><button class="btn" onclick="answerSfidaLocal(1, true)" style="flex:1; background:#10b981; color:#052e16; padding:12px;">VERO</button><button class="btn" onclick="answerSfidaLocal(1, false)" style="flex:1; background:#ef4444; color:#fff; padding:12px;">FALSO</button></div>
                     </div>
                     <div style="background: rgba(99,102,241,0.1); border: 1px solid var(--accent); border-radius: 14px; padding: 12px; text-align: center;">
                         <div style="font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 8px;">GIOCATORE 2</div>
-                        <div style="display: flex; gap: 8px;"><button class="btn" onclick="answerSfidaLocal(2, true)" style="flex:1; background:#10b981; padding:12px;">VERO</button><button class="btn" onclick="answerSfidaLocal(2, false)" style="flex:1; background:#ef4444; padding:12px;">FALSO</button></div>
+                        <div style="display: flex; gap: 8px;"><button class="btn" onclick="answerSfidaLocal(2, true)" style="flex:1; background:#10b981; color:#052e16; padding:12px;">VERO</button><button class="btn" onclick="answerSfidaLocal(2, false)" style="flex:1; background:#ef4444; color:#fff; padding:12px;">FALSO</button></div>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div id="sfidaIntroOverlay" style="display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(9, 13, 22, 0.84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow-y: auto;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; max-width: 960px; width: 100%;">
+                <div id="sfidaStepBox1" style="opacity: 0; transform: translateY(14px); transition: 0.35s; background: #131826; border: 1.5px solid #10b981; border-radius: 18px; padding: 24px 18px; width: 255px; min-height: 245px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; box-shadow: 0 10px 30px rgba(16,185,129,0.2);">
+                    <svg width="86" height="70" viewBox="0 0 80 65" fill="none"><rect x="10" y="42" width="10" height="16" rx="3" fill="#10b981" opacity="0.45"/><rect x="26" y="32" width="10" height="26" rx="3" fill="#10b981" opacity="0.7"/><rect x="42" y="20" width="10" height="38" rx="3" fill="#10b981"/><path d="M12 36 L34 22 L48 26 L66 10 M66 10 H54 M66 10 V22" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <p id="sfidaStepText1" style="font-size: 0.9rem; line-height: 1.55; color: #f8fafc; font-weight: 600;"></p>
+                </div>
+                <div id="sfidaArrow1" style="opacity: 0; transition: 0.3s; font-size: 1.9rem; color: #10b981; font-weight: 800;">➔</div>
+                <div id="sfidaStepBox2" style="opacity: 0; transform: translateY(14px); transition: 0.35s; background: #131826; border: 1.5px solid #818cf8; border-radius: 18px; padding: 24px 18px; width: 255px; min-height: 245px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; box-shadow: 0 10px 30px rgba(99,102,241,0.22);">
+                    <svg width="90" height="70" viewBox="0 0 84 64" fill="none"><circle cx="26" cy="20" r="9" stroke="#818cf8" stroke-width="3.5"/><path d="M11 50 C11 38, 41 38, 41 50" stroke="#818cf8" stroke-width="3.5" stroke-linecap="round"/><circle cx="58" cy="20" r="9" stroke="#34d399" stroke-width="3.5"/><path d="M43 50 C43 38, 73 38, 73 50" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/></svg>
+                    <p id="sfidaStepText2" style="font-size: 0.9rem; line-height: 1.55; color: #f8fafc; font-weight: 600;"></p>
+                </div>
+                <div id="sfidaArrow2" style="opacity: 0; transition: 0.3s; font-size: 1.9rem; color: #818cf8; font-weight: 800;">➔</div>
+                <div id="sfidaStepBox3" style="opacity: 0; transform: translateY(14px); transition: 0.35s; background: #131826; border: 1.5px solid #38bdf8; border-radius: 18px; padding: 24px 18px; width: 255px; min-height: 245px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; box-shadow: 0 10px 30px rgba(56,189,248,0.2);">
+                    <svg width="86" height="70" viewBox="0 0 80 64" fill="none"><path d="M14 16 C14 11, 18 8, 23 8 H57 C62 8, 66 11, 66 16 V38 C66 43, 62 46, 57 46 H31 L18 56 V46 H23 C18 46, 14 43, 14 38 Z" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="3" fill="#38bdf8"/><circle cx="40" cy="27" r="3" fill="#38bdf8"/><circle cx="50" cy="27" r="3" fill="#38bdf8"/></svg>
+                    <p id="sfidaStepText3" style="font-size: 0.9rem; line-height: 1.55; color: #f8fafc; font-weight: 600;"></p>
+                </div>
+            </div>
+            <button id="sfidaStartBigBtn" onclick="closeSfidaIntroOverlay()" style="opacity: 0; transform: scale(0.92); transition: 0.35s; margin-top: 28px; background: linear-gradient(90deg, #10b981, #34d399); color: #052e16; border: none; border-radius: 18px; padding: 16px 48px; font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; cursor: pointer; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);">INIZIA!!</button>
         </div>
 
         <div id="sfidaIntroOverlay" style="display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(9, 13, 22, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow-y: auto;">
@@ -1370,38 +1395,39 @@ function openSfidaIntroOverlay() {
     ov.style.display = 'flex';
     ['sfidaStepBox1', 'sfidaStepBox2', 'sfidaStepBox3'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(18px)'; }
+        if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(14px)'; }
     });
     ['sfidaArrow1', 'sfidaArrow2'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = '0'; });
     const bigBtn = document.getElementById('sfidaStartBigBtn');
-    if (bigBtn) { bigBtn.style.opacity = '0'; bigBtn.style.transform = 'scale(0.9)'; }
+    if (bigBtn) { bigBtn.style.opacity = '0'; bigBtn.style.transform = 'scale(0.92)'; }
 
     setTimeout(() => {
         const b1 = document.getElementById('sfidaStepBox1');
         b1.style.opacity = '1'; b1.style.transform = 'translateY(0)';
-        typeWriterEffect('sfidaStepText1', 'Complimenti, sei arrivato fino a qui! Ma questo è solo l\'inizio della tua scalata su StudyAI...', 18);
-    }, 150);
+        typeWriterEffect('sfidaStepText1', 'Complimenti sei arrivato fino a qui, ma questo è solo l\'inizio...', 9);
+    }, 50);
 
     setTimeout(() => {
         document.getElementById('sfidaArrow1').style.opacity = '1';
         const b2 = document.getElementById('sfidaStepBox2');
         b2.style.opacity = '1'; b2.style.transform = 'translateY(0)';
-        typeWriterEffect('sfidaStepText2', 'Affronterai una 1v1 di quiz a tempo: Vero o Falso a 5 punti. Il primo che risponde giusto conquista il punto!', 18);
-    }, 1900);
+        typeWriterEffect('sfidaStepText2', 'Sfida 1v1 di quiz a tempo: Vero o Falso a 5 punti. Il primo che risponde giusto vince!', 9);
+    }, 450);
 
     setTimeout(() => {
         document.getElementById('sfidaArrow2').style.opacity = '1';
         const b3 = document.getElementById('sfidaStepBox3');
         b3.style.opacity = '1'; b3.style.transform = 'translateY(0)';
-        typeWriterEffect('sfidaStepText3', 'Divertiti, metti alla prova ciò che hai imparato e ricorda: rispetto e zero tossicità in chat!', 18);
-    }, 3900);
+        typeWriterEffect('sfidaStepText3', 'Divertiti e non fare il tossico in chat!', 9);
+    }, 850);
 
-    setTimeout(() => { bigBtn.style.opacity = '1'; bigBtn.style.transform = 'scale(1)'; }, 5600);
+    setTimeout(() => { bigBtn.style.opacity = '1'; bigBtn.style.transform = 'scale(1)'; }, 1150);
 }
 
 function closeSfidaIntroOverlay() {
-    localStorage.setItem('studyai_sfida_intro_seen', 'true');
-    document.getElementById('sfidaIntroOverlay').style.display = 'none';
+    localStorage.setItem('studyai_sfida_intro_done', 'true');
+    const ov = document.getElementById('sfidaIntroOverlay');
+    if (ov) ov.style.display = 'none';
 }
 
 async function startSfidaMatch() {
@@ -1519,14 +1545,13 @@ function answerSfidaLocal(playerNum, choice) {
 }
 
 function showHome() {
+    ['profileView', 'studyView', 'rankView', 'sfidaView', 'sidebarChatsSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('active'); el.style.display = 'none'; }
+    });
     const hv = document.getElementById('homeView');
-    const pv = document.getElementById('profileView');
-    const sv = document.getElementById('studyView');
-    const cs = document.getElementById('sidebarChatsSection');
     if (hv) hv.style.display = 'flex';
-    if (pv) pv.style.display = 'none';
-    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
-    if (cs) cs.style.display = 'none';
+    ['btnProfile', 'btnRank', 'btnSfida'].forEach(id => document.getElementById(id)?.classList.remove('active'));
     document.getElementById('btnHome')?.classList.add('active');
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     const pt = document.getElementById('pageTitle');
@@ -1535,19 +1560,17 @@ function showHome() {
 }
 
 function showProfile() {
-    const hv = document.getElementById('homeView');
-    const sv = document.getElementById('studyView');
+    ['homeView', 'studyView', 'rankView', 'sfidaView', 'sidebarChatsSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('active'); el.style.display = 'none'; }
+    });
     const pv = document.getElementById('profileView');
-    const cs = document.getElementById('sidebarChatsSection');
     const main = document.querySelector('.main');
-    if (hv) hv.style.display = 'none';
-    if (sv) { sv.classList.remove('active'); sv.style.display = 'none'; }
-    if (cs) cs.style.display = 'none';
     if (pv) {
         if (main && pv.parentElement !== main) main.appendChild(pv);
         pv.style.display = 'flex';
     }
-    document.getElementById('btnHome')?.classList.remove('active');
+    ['btnHome', 'btnRank', 'btnSfida'].forEach(id => document.getElementById(id)?.classList.remove('active'));
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     const pt = document.getElementById('pageTitle');
     if (pt) pt.textContent = '👤 Il tuo Account & Statistiche';
@@ -1557,18 +1580,18 @@ function showProfile() {
 function openSubject(btn, subjectName) {
     currentSubject = subjectName;
     activeChatId = null;
-    const hv = document.getElementById('homeView');
-    const pv = document.getElementById('profileView');
+    ['homeView', 'profileView', 'rankView', 'sfidaView'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
     const sv = document.getElementById('studyView');
     const main = document.querySelector('.main');
-    if (hv) hv.style.display = 'none';
-    if (pv) pv.style.display = 'none';
     if (sv) {
         if (main && sv.parentElement !== main) main.appendChild(sv);
         sv.style.display = 'flex';
         sv.classList.add('active');
     }
-    document.getElementById('btnHome')?.classList.remove('active');
+    ['btnHome', 'btnRank', 'btnSfida'].forEach(id => document.getElementById(id)?.classList.remove('active'));
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     const pt = document.getElementById('pageTitle');
