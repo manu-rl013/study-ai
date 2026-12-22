@@ -575,6 +575,10 @@
             </div>
 
             <div id="sfidaArenaBox" class="panel" style="display: none; gap: 18px; padding: 24px; border-color: var(--accent);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 800;">PARTITA IN CORSO</span>
+                    <button onclick="clearTimeout(sfidaState.botTimer); sfidaState.active=false; document.getElementById('sfidaArenaBox').style.display='none';" title="Chiudi Sfida" style="background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800;">✕</button>
+                </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 12px 18px; border-radius: 14px; border: 1px solid var(--border);">
                     <div style="text-align: left;"><div style="font-size: 0.75rem; color: var(--text-muted);">TU (G1)</div><div id="sfidaScoreP1" style="font-size: 1.6rem; font-weight: 800; color: #10b981;">0 / 5</div></div>
                     <div id="sfidaStatusTag" style="font-size: 0.82rem; font-weight: 800; color: var(--accent); padding: 5px 12px; border-radius: 20px; background: var(--bg-card);">⚡ ROUND 1</div>
@@ -1367,6 +1371,122 @@ function deleteSubjectChat(chatId) {
 }
 
 let sfidaState = { active: false, mode: 'bot', p1: 0, p2: 0, questions: [], qIdx: 0, botTimer: null, locked: false };
+
+const rankTiers = [
+    { name: 'N.C.', icon: '⚪', color: '#94a3b8', rarity: 'Non ancora classificato — inizia oggi!' },
+    { name: 'Bronzo', icon: '🟤', color: '#cd7f32', rarity: 'Il 78% degli studenti su StudyAI ha raggiunto Bronzo.' },
+    { name: 'Argento', icon: '⚔️', color: '#cbd5e1', rarity: 'Il 54% degli studenti è arrivato fino all\'Argento.' },
+    { name: 'Oro', icon: '🏆', color: '#f59e0b', rarity: 'Solo il 32% degli studenti riesce a raggiungere l\'Oro!' },
+    { name: 'Diamante', icon: '💎', color: '#38bdf8', rarity: 'Top 15%! Solo il 15% degli studenti è in Diamante.' },
+    { name: 'Leggenda', icon: '🔥', color: '#f97316', rarity: 'Élite assoluta: solo il 5% degli studenti è Leggenda!' },
+    { name: 'Maestro', icon: '👑', color: '#a855f7', rarity: 'Grado Supremo: solo l\'1% dei migliori studenti di StudyAI!' }
+];
+
+function getRankState() {
+    const today = new Date().toDateString();
+    let st = JSON.parse(localStorage.getItem('studyai_rank_v2') || '{"tierIdx":0,"pct":0,"lastDay":"","todayPts":0}');
+    if (st.lastDay !== today) { st.todayPts = 0; }
+    return st;
+}
+
+function addRankPoints(rawPts) {
+    const today = new Date().toDateString();
+    let st = getRankState();
+    const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
+    const streakBonus = (st.lastDay !== today && streak >= 2) ? 5 : 0;
+    const remainingDaily = Math.max(0, 25 - (st.todayPts || 0));
+    const gained = Math.min(remainingDaily, rawPts + streakBonus);
+    if (gained <= 0) return;
+
+    st.todayPts = (st.todayPts || 0) + gained;
+    if (st.tierIdx === 0) {
+        st.tierIdx = 1;
+        st.pct = Math.min(100, Math.max(1, gained));
+    } else {
+        st.pct += gained;
+        while (st.pct > 100 && st.tierIdx < rankTiers.length - 1) {
+            st.pct -= 100;
+            st.tierIdx++;
+        }
+        if (st.tierIdx === rankTiers.length - 1 && st.pct > 100) st.pct = 100;
+    }
+    st.lastDay = today;
+    localStorage.setItem('studyai_rank_v2', JSON.stringify(st));
+    updateRankBadges();
+}
+
+function updateRankBadges() {
+    const st = getRankState();
+    const tier = rankTiers[st.tierIdx] || rankTiers[0];
+    const pill = document.getElementById('sidebarRankPill');
+    if (pill) {
+        pill.textContent = st.tierIdx === 0 ? 'N.C.' : `${tier.icon} ${st.pct}%`;
+        pill.style.color = tier.color;
+    }
+}
+
+function typeWriterEffect(elementId, fullText, speed = 16) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = '';
+    let i = 0;
+    clearInterval(el._twTimer);
+    el._twTimer = setInterval(() => {
+        el.textContent += fullText.charAt(i);
+        i++;
+        if (i >= fullText.length) clearInterval(el._twTimer);
+    }, speed);
+}
+
+function showRankView() {
+    ['homeView', 'profileView', 'studyView', 'sfidaView', 'sidebarChatsSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('active'); el.style.display = 'none'; }
+    });
+    const rv = document.getElementById('rankView');
+    const main = document.querySelector('.main');
+    if (rv) {
+        if (main && rv.parentElement !== main) main.appendChild(rv);
+        rv.style.display = 'flex';
+    }
+    ['btnHome', 'btnSfida'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+    document.getElementById('btnRank')?.classList.add('active');
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = '🏆 Il tuo Rank & Progressione';
+
+    const st = getRankState();
+    const tier = rankTiers[st.tierIdx] || rankTiers[0];
+    const pct = st.pct || 0;
+    const grades = JSON.parse(localStorage.getItem('studyai_grades') || '[]');
+    const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
+
+    const emb = document.getElementById('rankBigEmblem');
+    if (emb) { emb.textContent = tier.icon; emb.style.borderColor = tier.color; emb.style.boxShadow = `0 0 28px ${tier.color}55`; }
+    document.getElementById('rankTitleName').textContent = st.tierIdx === 0 ? 'N.C. (Non Classificato)' : `${tier.name} — ${pct}%`;
+    document.getElementById('rankTitleName').style.color = tier.color;
+    document.getElementById('rankRarityText').textContent = tier.rarity;
+    document.getElementById('rankPercentText').textContent = `${pct}% / 100% (Oggi: ${st.todayPts || 0}% / 25% max)`;
+    setTimeout(() => {
+        const bar = document.getElementById('rankProgressBar');
+        if (bar) { bar.style.width = `${pct}%`; bar.style.background = tier.color; }
+    }, 80);
+
+    let advice = grades.length === 0
+        ? 'Sei ancora N.C.! Svolgi il tuo primo 🎯 Quiz o 🎙️ Interrogazione in una materia per entrare subito in Bronzo e iniziare a salire dall\'1% al 100%.'
+        : `Sei in ${tier.name} al ${pct}% (streak ${streak}g). Completa un 🎯 Quiz, una 🎙️ Interrogazione o vinci una ⚔️ Sfida 1v1 per guadagnare subito punti verso il grado successivo!`;
+    typeWriterEffect('rankAdviceTyped', advice, 14);
+
+    const ladder = document.getElementById('rankLadderGrid');
+    if (ladder) {
+        ladder.innerHTML = rankTiers.slice(1).map((t, idx) => {
+            const realIdx = idx + 1;
+            const isCurrent = st.tierIdx === realIdx;
+            const unlocked = st.tierIdx >= realIdx;
+            return `<div style="background:var(--bg-input);border:1px solid ${isCurrent ? t.color : 'var(--border)'};border-radius:12px;padding:12px;text-align:center;opacity:${unlocked ? '1' : '0.45'};"><div style="font-size:1.6rem;">${t.icon}</div><div style="font-weight:800;font-size:0.9rem;color:${t.color};margin-top:4px;">${t.name}</div><div style="font-size:0.74rem;color:var(--text-muted);">${isCurrent ? pct + '% / 100%' : (unlocked ? '100% ✅' : '1% – 100%')}</div></div>`;
+        }).join('');
+    }
+}
 
 function showSfidaView() {
     ['homeView', 'profileView', 'studyView', 'rankView', 'sidebarChatsSection'].forEach(id => {
