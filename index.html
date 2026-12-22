@@ -576,9 +576,9 @@
                     <div style="text-align: right;"><div id="sfidaP2Label" style="font-size: 0.75rem; color: var(--text-muted);">AVVERSARIO</div><div id="sfidaScoreP2" style="font-size: 1.6rem; font-weight: 800; color: #ef4444;">0 / 5</div></div>
                 </div>
                 <div id="sfidaQuestionCard" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.5; min-height: 110px; display: flex; align-items: center; justify-content: center;">Preparazione domanda...</div>
-                <div id="sfidaControlsBot" style="display: flex; gap: 14px; justify-content: center;">
-                    <button class="btn" onclick="answerSfidaBot(true)" style="flex: 1; max-width: 220px; padding: 16px; font-size: 1.1rem; background: #10b981;">✅ VERO</button>
-                    <button class="btn" onclick="answerSfidaBot(false)" style="flex: 1; max-width: 220px; padding: 16px; font-size: 1.1rem; background: #ef4444;">❌ FALSO</button>
+                <div id="sBotsBot" style="display: flex; color: #052e16; font-weight: 800; gap: 14px; justify-content: center;">
+                    <button class="btn" onclick="answerSfidaBot(true)" style="flex: 1; max-width: 220px; padding: 16px; color: #052e16; font-weight: 800; font-size: 1.1rem; background: #10b981;">✅ VERO</button>
+                    <button class="btn" onclick="answerSfidaBot(false)" style="flex: 1; max-width: 220px; padding: 16px; color: #ffffff; font-weight: 800; font-size: 1.1rem; background: #ef4444;">❌ FALSO</button>
                 </div>
                 <div id="sfidaControlsLocal" style="display: none; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div style="background: rgba(16,185,129,0.1); border: 1px solid #10b981; border-radius: 14px; padding: 12px; text-align: center;">
@@ -1474,10 +1474,25 @@ function answerSfidaBot(userChoice) {
     clearTimeout(sfidaState.botTimer);
     const item = sfidaState.questions[sfidaState.qIdx];
     const qCard = document.getElementById('sfidaQuestionCard');
-    if (userChoice === item.a) { sfidaState.p1++; qCard.style.borderColor = '#10b981'; qCard.textContent = '✅ Punto per te! Risposta esatta!'; }
-    else { sfidaState.p2++; qCard.style.borderColor = '#ef4444'; qCard.textContent = '❌ Sbagliato! Punto all\'avversario!'; }
+
+    if (userChoice === item.a) {
+        sfidaState.p1++;
+        qCard.style.borderColor = '#10b981';
+        qCard.textContent = '✅ Punto per te! Risposta esatta!';
+    } else {
+        sfidaState.p2++;
+        qCard.style.borderColor = '#ef4444';
+        qCard.textContent = '❌ Sbagliato! Punto all\'avversario!';
+    }
     sfidaState.qIdx++;
-    setTimeout(renderNextSfidaQuestion, 1300);
+    document.getElementById('sfidaScoreP1').textContent = `${sfidaState.p1} / 5`;
+    document.getElementById('sfidaScoreP2').textContent = `${sfidaState.p2} / 5`;
+
+    if (sfidaState.p1 >= 5 || sfidaState.p2 >= 5) {
+        setTimeout(renderNextSfidaQuestion, 500);
+    } else {
+        setTimeout(renderNextSfidaQuestion, 1100);
+    }
 }
 
 function answerSfidaLocal(playerNum, choice) {
@@ -1493,7 +1508,14 @@ function answerSfidaLocal(playerNum, choice) {
         qCard.textContent = `❌ Giocatore ${playerNum} sbaglia! Punto all'altro!`;
     }
     sfidaState.qIdx++;
-    setTimeout(renderNextSfidaQuestion, 1300);
+    document.getElementById('sfidaScoreP1').textContent = `${sfidaState.p1} / 5`;
+    document.getElementById('sfidaScoreP2').textContent = `${sfidaState.p2} / 5`;
+
+    if (sfidaState.p1 >= 5 || sfidaState.p2 >= 5) {
+        setTimeout(renderNextSfidaQuestion, 500);
+    } else {
+        setTimeout(renderNextSfidaQuestion, 1100);
+    }
 }
 
 function showHome() {
