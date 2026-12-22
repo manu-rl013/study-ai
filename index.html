@@ -1826,24 +1826,32 @@ async function openStudySheet(mode) {
     const yearEl = document.getElementById('schoolYear');
     const schoolLevel = yearEl ? yearEl.options[yearEl.selectedIndex].text : 'Scuola';
 
-    if (mode === 'schema') {
+   if (mode === 'schema') {
         title.textContent = `📌 Schema — ${currentSubject}`;
         body.innerHTML = `<div style="margin:auto; text-align:center;"><div class="wa-typing-dots"><span></span><span></span><span></span></div><p style="margin-top:10px; color:var(--text-muted);">Sto creando lo schema perfetto...</p></div>`;
         try {
             const resText = await callStudyAI([
-                { role: 'system', content: `Sei StudyAI. Crea una SPIEGAZIONE CHIARA e uno SCHEMA VISIVO strutturato con punti elenco, date/concetti chiave in evidenza per ${currentSubject} (${schoolLevel}).` },
+                { role: 'system', content: `Sei StudyAI. Crea una SPIEGAZIONE CHIARA e uno SCHEMA VISIVO per ${currentSubject} (${schoolLevel}). Regole: NON usare tabelle con trattini |---|; usa titoli chiari con ###, elenchi puntati con - e parole chiave in **grassetto**.` },
                 { role: 'user', content: `Argomento / Appunti:\n${topic}` }
             ]);
+            const formattedHtml = resText
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/^###\s*(.+)$/gm, '<h4 style="color:var(--accent); font-size:1.08rem; margin:14px 0 6px 0; border-bottom:1px solid var(--border); padding-bottom:4px;">$1</h4>')
+                .replace(/^##\s*(.+)$/gm, '<h3 style="color:#10b981; font-size:1.18rem; margin:16px 0 8px 0;">$1</h3>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-main); background:rgba(99,102,241,0.16); padding:1px 5px; border-radius:5px;">$1</strong>')
+                .replace(/^\-\s+(.+)$/gm, '<div style="display:flex; gap:8px; margin:4px 0; padding-left:6px;"><span style="color:#10b981;">•</span><span>$1</span></div>');
+
             body.innerHTML = `
                 <div style="display:flex; justify-content:flex-end;">
                     <button class="btn btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('sheetSchemaText').innerText)" style="padding:7px 14px; font-size:0.82rem;">📋 Copia Schema</button>
                 </div>
-                <div id="sheetSchemaText" style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:18px; line-height:1.65; white-space:pre-wrap; font-size:0.94rem;">${resText.replace(/</g, '&lt;')}</div>
+                <div id="sheetSchemaText" style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:20px; line-height:1.65; font-size:0.94rem;">${formattedHtml}</div>
             `;
             if (typeof addRankPoints === 'function') addRankPoints(4);
         } catch (e) {
             body.innerHTML = `<p style="color:#ef4444;">❌ ${e.message}</p>`;
         }
+    } else if (mode === 'quiz') {
     } else if (mode === 'quiz') {
         title.textContent = `🎯 Quiz Verifica — ${currentSubject}`;
         startStructuredQuiz(topic, schoolLevel, body);
