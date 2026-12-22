@@ -2309,6 +2309,10 @@ async function openStudySheet(mode) {
 }
 
 function triggerGradeReveal(finalVote) {
+    const sheet = document.getElementById('studyBottomSheet');
+    if (sheet) sheet.style.display = 'none';
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+
     const vote = Math.max(1, Math.min(10, parseFloat(finalVote.toFixed(1))));
     const grades = JSON.parse(localStorage.getItem('studyai_grades') || '[]');
     grades.push(vote);
@@ -2322,7 +2326,8 @@ function triggerGradeReveal(finalVote) {
     const btnEl = document.getElementById('gradeActionBtn');
     if (!overlay || !numEl) return;
 
-    if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
+    document.body.appendChild(overlay);
+    overlay.style.zIndex = '99999';
     numEl.classList.remove('grade-vibrate');
     btnEl.style.opacity = '0';
     btnEl.style.pointerEvents = 'none';
