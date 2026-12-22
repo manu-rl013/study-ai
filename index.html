@@ -1395,11 +1395,15 @@ function addRankPoints(rawPts) {
     const streak = parseInt(localStorage.getItem('studyai_streak') || '1', 10);
     const streakBonus = (st.lastDay !== today && streak >= 2) ? 2 : 0;
 
-    const tierMultipliers = [1.0, 1.0, 0.75, 0.5, 0.35, 0.2, 0.15];
-    const mult = tierMultipliers[st.tierIdx] || 1.0;
-    const scaledPts = Math.max(1, Math.round((rawPts + streakBonus) * mult));
+    const tierMultipliers = [1.0, 1.0, 0.75, 0.55, 0.38, 0.22, 0.14];
+    const dailyCaps =;
 
-    const remainingDaily = Math.max(0, 15 - (st.todayPts || 0));
+    const tierMult = tierMultipliers[st.tierIdx] || 1.0;
+    const pctPenalty = st.pct >= 75 ? 0.55 : (st.pct >= 45 ? 0.78 : 1.0);
+    const scaledPts = Math.max(1, Math.round((rawPts + streakBonus) * tierMult * pctPenalty));
+
+    const maxToday = dailyCaps[st.tierIdx] || 15;
+    const remainingDaily = Math.max(0, maxToday - (st.todayPts || 0));
     const gained = Math.min(remainingDaily, scaledPts);
     if (gained <= 0) return 0;
 
@@ -1508,11 +1512,20 @@ function showSfidaView() {
     ['btnHome', 'btnRank'].forEach(id => document.getElementById(id)?.classList.remove('active'));
     document.getElementById('btnSfida')?.classList.add('active');
     document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('pageTitle').textContent = '⚔️ Sfida 1v1';
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.textContent = '⚔️ Sfida 1v1';
 
     const sel = document.getElementById('sfidaSubjectSelect');
-    if (sel) sel.innerHTML = selectedSubjects.map(s => `<option value="${s}">${s}</option>`).join('');
-    if (!localStorage.getItem('studyai_sfida_intro_seen')) openSfidaIntroOverlay(false);
+    if (sel) {
+        const savedSubs = JSON.parse(localStorage.getItem('studyai_subjects') || '[]');
+        const domSubs = Array.from(document.querySelectorAll('#sidebarSubjects .subject-btn')).map(b => b.textContent.trim());
+        const pool = savedSubs.length > 0 ? savedSubs : (domSubs.length > 0 ? domSubs : ['📚 Italiano', '🏛️ Storia', '🌍 Geografia', '📐 Matematica', '🔬 Scienze', '🇬🇧 Inglese', '💻 Informatica']);
+        sel.innerHTML = pool.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    if (!localStorage.getItem('studyai_sfida_intro_v3')) {
+        openSfidaIntroOverlay();
+    }
 }
 
 function openSfidaIntroOverlay() {
